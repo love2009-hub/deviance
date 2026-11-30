@@ -9,7 +9,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <!-- Виджет СДЭК v4 (подключаем ОДИН раз, без api-maps.yandex.ru) -->
+  <!-- 1. JavaScript API Яндекс Карт (ДО виджета СДЭК — виджет переиспользует window.ymaps) -->
+  <script src="https://api-maps.yandex.ru/2.1/?apikey=972c2b0a-3090-439e-982f-4692ad4ab994&lang=ru_RU"></script>
+
+  <!-- 2. Виджет СДЭК v4 -->
   <script src="https://cdn.jsdelivr.net/npm/@cdek-it/widget@4"></script>
 
   <style>
@@ -316,7 +319,6 @@
     .cart-item-remove { background: transparent; border: none; color: var(--color-muted); cursor: pointer; font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; padding: 4px 0; }
     .cart-item-remove:hover { color: var(--color-error); }
 
-    /* Checkout form */
     .checkout { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-lg) var(--spacing-md); }
     .checkout-section-title {
       grid-column: 1 / -1; font-family: var(--font-mono); font-weight: 500; font-size: 10px;
@@ -338,7 +340,6 @@
     .field input.invalid { border-color: var(--color-error); }
     .field-hint { font-family: var(--font-mono); font-size: 10px; color: var(--color-muted); opacity: 0.7; }
 
-    /* Geosuggest dropdown */
     .geosuggest-wrapper { position: relative; }
     .geosuggest-dropdown {
       position: absolute; top: 100%; left: 0; right: 0;
@@ -363,7 +364,6 @@
     .delivery-note .label { color: var(--color-silver); }
     .delivery-note span { font-size: 14px; color: var(--color-muted); }
 
-    /* CDEK Widget Container */
     .cdek-widget {
       grid-column: 1 / -1;
       border: 1px solid var(--color-edge);
@@ -374,7 +374,6 @@
     }
     #cdek-map { width: 100%; height: 55vh; min-height: 400px; }
 
-    /* Итоговая стоимость */
     .cart-summary {
       grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px;
       padding: var(--spacing-md) 0; border-top: 1px solid var(--color-edge); margin-top: var(--spacing-md);
@@ -397,7 +396,6 @@
     .form-error { grid-column: 1 / -1; font-family: var(--font-mono); font-size: 11px; color: var(--color-error); display: none; }
     .form-error.show { display: block; }
 
-    /* Payment banners */
     .payment-banner {
       position: fixed; top: 90px; left: 50%; transform: translateX(-50%);
       max-width: 520px; width: calc(100% - 32px); padding: 16px 20px;
@@ -408,7 +406,6 @@
     .payment-banner.canceled { background: #2a1414; border: 1px solid #6b2a2a; color: #f5d6d6; }
     .payment-banner .label { display: block; margin-bottom: 4px; font-size: 10px; letter-spacing: 0.08em; }
 
-    /* Responsive */
     @media (max-width: 768px) {
       .header { width: calc(100% - 32px); padding: 0 12px; }
       .header-center img { height: 80px; }
@@ -697,7 +694,6 @@
           <span class="field-hint">Необязательно — для быстрой связи</span>
         </div>
 
-        <!-- ============ СЕКЦИЯ ДОСТАВКИ СДЭК ============ -->
         <div class="checkout-section-title">[ Доставка — СДЭК ]</div>
 
         <div class="field full">
@@ -715,7 +711,7 @@
             <input type="text" id="f-address" placeholder="Выберите ПВЗ на карте или введите адрес вручную" autocomplete="off" required>
             <div class="geosuggest-dropdown" id="geosuggest-dropdown"></div>
           </div>
-          <span class="field-hint">Подсказки Яндекс Геосаджест · или выберите ПВЗ на карте ниже</span>
+          <span class="field-hint" id="address-status">Подсказки Яндекс Геосаджест · или выберите ПВЗ на карте</span>
         </div>
 
         <div class="field full">
@@ -733,7 +729,6 @@
           </div>
         </div>
 
-        <!-- Итоговая стоимость -->
         <div class="cart-summary" id="cart-summary" style="display: none;">
           <div class="summary-row">
             <span class="label-text">Стоимость товаров</span>
@@ -958,18 +953,57 @@
     let currentDetailProduct = null;
     let currentDetailColor = null;
 
-    // Состояние доставки
     let recipientLocation = { city: SENDER_CITY, code: null, lat: null, lon: null };
     let cdekWidget = null;
     let selectedTariff = null;
     let selectedOffice = null;
     let geosuggestTimer = null;
+    let ymapsReady = false;
 
     // ============================================================
     // УТИЛИТЫ
     // ============================================================
     function formatPrice(n) { return n.toLocaleString('ru-RU') + ' ₽'; }
     function cartTotal() { return cart.reduce((s, i) => s + i.price * i.qty, 0); }
+
+    // ============================================================
+    // ОЖИДАНИЕ ГОТОВНОСТИ YMAPS
+    // ============================================================
+    function waitForYmaps() {
+      return new Promise((resolve, reject) => {
+        // Если ymaps уже готов — сразу резолвим
+        if (typeof ymaps !== 'undefined' && ymaps.ready && ymaps.geocode) {
+          ymaps.ready(() => resolve(ymaps));
+          return;
+        }
+        // Иначе ждём до 10 секунд
+        const start = Date.now();
+        const interval = setInterval(() => {
+          if (typeof ymaps !== 'undefined' && ymaps.ready && ymaps.geocode) {
+            clearInterval(interval);
+            ymaps.ready(() => resolve(ymaps));
+          } else if (Date.now() - start > 10000) {
+            clearInterval(interval);
+            reject(new Error('Yandex Maps API не загрузился за 10 секунд'));
+          }
+        }, 100);
+      });
+    }
+
+    // Инициализируем ожидание сразу
+    waitForYmaps()
+      .then(() => {
+        ymapsReady = true;
+        console.log('✓ Yandex Maps API готов');
+      })
+      .catch(err => {
+        console.error('✗ Yandex Maps API:', err);
+        const statusEl = document.getElementById('city-status');
+        if (statusEl) {
+          statusEl.innerText = '⚠ Яндекс Карты не загрузились. Проверьте интернет.';
+          statusEl.style.color = 'var(--color-error)';
+        }
+      });
 
     // ============================================================
     // РЕНДЕР ТОВАРОВ
@@ -1227,7 +1261,7 @@
 
     function updateSummary() {
       const productsSum = cartTotal();
-      const deliverySum = selectedTariff ? selectedTariff.delivery_sum : 0;
+      const deliverySum = selectedTariff ? (selectedTariff.delivery_sum || 0) : 0;
       const total = productsSum + deliverySum;
 
       document.getElementById('summary-products').innerText = formatPrice(productsSum);
@@ -1243,7 +1277,6 @@
       document.body.style.overflow = 'hidden';
       window.scrollTo(0, 0);
 
-      // Инициализируем виджет СДЭК при открытии корзины (с задержкой для рендера)
       setTimeout(() => {
         if (!cdekWidget && recipientLocation.code) {
           initCdekWidget();
@@ -1285,7 +1318,7 @@
     }
 
     // ============================================================
-    // ЯНДЕКС ГЕОКОДЕР (HTTP API, НЕ ymaps.geocode)
+    // ЯНДЕКС ГЕОКОДЕР (JS API — ymaps.geocode)
     // ============================================================
     async function searchCity() {
       const cityInput = document.getElementById('f-city');
@@ -1298,33 +1331,62 @@
         return;
       }
 
+      // Проверяем, что ymaps загружен
+      if (typeof ymaps === 'undefined' || !ymaps.geocode) {
+        statusEl.innerText = '⚠ Яндекс Карты ещё загружаются. Подождите 2-3 секунды и попробуйте снова.';
+        statusEl.style.color = 'var(--color-error)';
+        return;
+      }
+
       statusEl.innerText = 'Поиск...';
       statusEl.style.color = 'var(--color-muted)';
 
       try {
-        const url = `https://geocode-maps.yandex.ru/1.x/?apikey=${YANDEX_API_KEY}&geocode=${encodeURIComponent(query)}&kind=locality&format=json&results=1`;
-        const res = await fetch(url);
-        const data = await res.json();
+        // ymaps.geocode возвращает промис
+        const result = await ymaps.geocode(query, {
+          kind: 'locality',
+          results: 1,
+          lang: 'ru_RU'
+        });
 
-        const member = data?.response?.GeoObjectCollection?.featureMember?.[0]?.GeoObject;
-        if (!member) {
+        // Безопасное извлечение первого объекта
+        const first = result.geoObjects && result.geoObjects.get(0);
+        if (!first) {
           statusEl.innerText = 'Город не найден. Проверьте название.';
           statusEl.style.color = 'var(--color-error)';
           return;
         }
 
-        const pos = member.Point.pos.split(' ');
-        const lon = parseFloat(pos[0]);
-        const lat = parseFloat(pos[1]);
-        const cityName = member.metaDataProperty.GeocoderMetaData.AddressDetails.Country.AdministrativeArea.SubAdministrativeArea?.Locality?.LocalityName
-          || member.metaDataProperty.GeocoderMetaData.AddressDetails.Country.AdministrativeArea.Locality?.LocalityName
-          || query;
+        const coords = first.geometry && first.geometry.getCoordinates();
+        if (!coords || coords.length < 2) {
+          statusEl.innerText = 'Не удалось получить координаты города.';
+          statusEl.style.color = 'var(--color-error)';
+          return;
+        }
+
+        const lat = coords[0];
+        const lon = coords[1];
+
+        // Получаем название города из метаданных
+        let cityName = query;
+        try {
+          const meta = first.properties && first.properties.getAll();
+          if (meta && meta.name) {
+            cityName = meta.name;
+          } else if (meta && meta.description) {
+            // description обычно содержит "Россия, Москва" — берём последнюю часть
+            const parts = meta.description.split(',').map(s => s.trim());
+            cityName = parts[parts.length - 1] || query;
+          }
+        } catch (e) {
+          console.warn('Не удалось извлечь название города:', e);
+        }
 
         // Получаем код города СДЭК через Worker
         const cdekRes = await fetch(`${WORKER_URL}/cdek/cities?name=${encodeURIComponent(cityName)}`);
         const cdekData = await cdekRes.json();
 
-        if (!cdekData.code) {
+        if (!cdekData || !cdekData.code) {
           statusEl.innerText = `Город найден (${cityName}), но не доставляется СДЭК`;
           statusEl.style.color = 'var(--color-error)';
           return;
@@ -1343,7 +1405,7 @@
         restartCdekWidget();
       } catch (err) {
         console.error('Geocoder error:', err);
-        statusEl.innerText = 'Ошибка поиска города';
+        statusEl.innerText = 'Ошибка поиска города: ' + (err.message || 'неизвестная ошибка');
         statusEl.style.color = 'var(--color-error)';
       }
     }
@@ -1354,7 +1416,7 @@
     });
 
     // ============================================================
-    // ЯНДЕКС ГЕОСАДЖЕСТ (HTTP API)
+    // ЯНДЕКС ГЕОСАДЖЕСТ (JS API — ymaps.suggest)
     // ============================================================
     const addressInput = document.getElementById('f-address');
     const geosuggestDropdown = document.getElementById('geosuggest-dropdown');
@@ -1384,27 +1446,37 @@
     });
 
     async function fetchGeosuggest(query) {
-      try {
-        // Добавляем город для контекста
-        const fullQuery = recipientLocation.city ? `${recipientLocation.city}, ${query}` : query;
-        const url = `https://suggest-maps.yandex.ru/v1/suggest?apikey=${YANDEX_API_KEY}&text=${encodeURIComponent(fullQuery)}&types=biz,geo&results=5&print_address=1`;
-        const res = await fetch(url);
-        const data = await res.json();
+      // Проверяем, что ymaps загружен
+      if (typeof ymaps === 'undefined' || !ymaps.suggest) {
+        console.warn('ymaps.suggest недоступен');
+        return;
+      }
 
-        const results = data?.results || [];
+      try {
+        // Добавляем город для контекста подсказок
+        const fullQuery = recipientLocation.city ? `${recipientLocation.city}, ${query}` : query;
+
+        const results = await ymaps.suggest(fullQuery, {
+          results: 5,
+          types: 'biz,geo'
+        });
+
+        const items = Array.isArray(results) ? results : [];
         geosuggestDropdown.innerHTML = '';
 
-        if (results.length === 0) {
+        if (items.length === 0) {
           geosuggestDropdown.classList.remove('show');
           return;
         }
 
-        results.forEach(item => {
+        items.forEach(item => {
           const div = document.createElement('div');
           div.className = 'geosuggest-item';
-          div.innerText = item.title?.text || item.subtitle?.text || '';
+          // title — основной текст, displayName — полное название
+          const text = (item && item.title) || (item && item.displayName) || (item && item.value) || '';
+          div.innerText = text;
           div.addEventListener('click', () => {
-            addressInput.value = item.title?.text || '';
+            addressInput.value = text;
             geosuggestDropdown.classList.remove('show');
           });
           geosuggestDropdown.appendChild(div);
@@ -1425,6 +1497,12 @@
         return;
       }
 
+      // Проверяем, что виджет СДЭК загружен
+      if (typeof window.CDEKWidget === 'undefined') {
+        document.getElementById('cdek-status').innerText = '⚠ Виджет СДЭК не загружен. Проверьте интернет.';
+        return;
+      }
+
       const mapEl = document.getElementById('cdek-map');
       if (!mapEl) return;
       mapEl.innerHTML = '';
@@ -1440,88 +1518,107 @@
         height: item.dimensions.height,
       }));
 
-      // КРИТИЧНО: onChoose через ...args + flat(2)
-      cdekWidget = new window.CDEKWidget({
-        from: SENDER_CITY,
-        root: 'cdek-map',
-        apiKey: YANDEX_API_KEY,
-        servicePath: `${WORKER_URL}/cdek`,
-        defaultLocation: recipientLocation.city,
-        goods: goods,
-        lang: 'rus',
-        currency: 'RUB',
-        tariffs: { office: [234, 136], door: [233, 137] },
-        hideDeliveryOptions: { office: false, door: false },
-        onReady: function () {
-          document.getElementById('cdek-status').innerText = '✓ Карта СДЭК загружена. Выберите ПВЗ.';
-          document.getElementById('cdek-status').style.color = 'var(--color-success)';
-        },
-        onChoose: function (...args) {
-          // СПЛЮЩИВАЕМ аргументы — виджет передаёт несколько уровней вложенности
-          const flatArgs = Array.isArray(args) ? args.flat(2) : [args];
-
-          let foundTariff = null;
-          let foundOffice = null;
-
-          for (const arg of flatArgs) {
-            if (!arg || typeof arg !== 'object') continue;
-
-            // Тариф: есть delivery_sum и tariff_code
-            if (arg.delivery_sum !== undefined && arg.tariff_code !== undefined) {
-              foundTariff = arg;
+      try {
+        cdekWidget = new window.CDEKWidget({
+          from: SENDER_CITY,
+          root: 'cdek-map',
+          apiKey: YANDEX_API_KEY,
+          servicePath: `${WORKER_URL}/cdek`,
+          defaultLocation: recipientLocation.city,
+          goods: goods,
+          lang: 'rus',
+          currency: 'RUB',
+          tariffs: { office: [234, 136], door: [233, 137] },
+          hideDeliveryOptions: { office: false, door: false },
+          onReady: function () {
+            const statusEl = document.getElementById('cdek-status');
+            if (statusEl) {
+              statusEl.innerText = '✓ Карта СДЭК загружена. Выберите ПВЗ.';
+              statusEl.style.color = 'var(--color-success)';
             }
-            // ПВЗ: есть city, address, address_full или name
-            else if (arg.city || arg.address || arg.address_full || arg.name) {
-              foundOffice = arg;
-            }
-          }
+          },
+          onChoose: function (...args) {
+            // СПЛЮЩИВАЕМ аргументы — виджет передаёт несколько уровней вложенности
+            const flatArgs = Array.isArray(args) ? args.flat(2) : [args];
 
-          if (foundOffice) {
-            selectedOffice = foundOffice;
-            // Формируем адрес: "Город, Улица, Дом" без дублирования города
-            const officeCity = foundOffice.city || recipientLocation.city;
-            const addressFull = foundOffice.address_full || foundOffice.address || foundOffice.name || '';
+            let foundTariff = null;
+            let foundOffice = null;
 
-            let formattedAddress = addressFull;
-            // Если адрес уже содержит город — не дублируем
-            if (addressFull.toLowerCase().includes(officeCity.toLowerCase())) {
-              formattedAddress = addressFull;
-            } else {
-              formattedAddress = `${officeCity}, ${addressFull}`;
+            for (const arg of flatArgs) {
+              if (!arg || typeof arg !== 'object') continue;
+
+              // Тариф: есть delivery_sum и tariff_code
+              if (arg.delivery_sum !== undefined && arg.tariff_code !== undefined) {
+                foundTariff = arg;
+              }
+              // ПВЗ: есть city, address, address_full или name
+              else if (arg.city || arg.address || arg.address_full || arg.name) {
+                foundOffice = arg;
+              }
             }
 
-            document.getElementById('f-address').value = formattedAddress;
-            document.getElementById('cdek-status').innerText = `✓ ПВЗ выбран: ${formattedAddress}`;
-            document.getElementById('cdek-status').style.color = 'var(--color-success)';
-          }
+            if (foundOffice) {
+              selectedOffice = foundOffice;
+              const officeCity = foundOffice.city || recipientLocation.city;
+              const addressFull = foundOffice.address_full || foundOffice.address || foundOffice.name || '';
 
-          if (foundTariff) {
-            selectedTariff = foundTariff;
-            const tariffName = foundTariff.tariff_name || `Тариф ${foundTariff.tariff_code}`;
-            document.getElementById('selected-tariff-display').innerHTML =
-              `<strong style="color: var(--color-ink);">${tariffName}</strong><br>` +
-              `<span style="color: var(--color-muted); font-size: 13px;">Доставка: ${formatPrice(foundTariff.delivery_sum)} · Срок: ${foundTariff.period_min}–${foundTariff.period_max} дн.</span>`;
+              let formattedAddress = addressFull;
+              if (addressFull.toLowerCase().includes(officeCity.toLowerCase())) {
+                formattedAddress = addressFull;
+              } else {
+                formattedAddress = `${officeCity}, ${addressFull}`;
+              }
 
-            updateSummary();
+              const addressInput = document.getElementById('f-address');
+              if (addressInput) addressInput.value = formattedAddress;
+
+              const statusEl = document.getElementById('cdek-status');
+              if (statusEl) {
+                statusEl.innerText = `✓ ПВЗ выбран: ${formattedAddress}`;
+                statusEl.style.color = 'var(--color-success)';
+              }
+            }
+
+            if (foundTariff) {
+              selectedTariff = foundTariff;
+              const tariffName = foundTariff.tariff_name || `Тариф ${foundTariff.tariff_code}`;
+              const display = document.getElementById('selected-tariff-display');
+              if (display) {
+                display.innerHTML =
+                  `<strong style="color: var(--color-ink);">${tariffName}</strong><br>` +
+                  `<span style="color: var(--color-muted); font-size: 13px;">Доставка: ${formatPrice(foundTariff.delivery_sum || 0)} · Срок: ${foundTariff.period_min || '?'}–${foundTariff.period_max || '?'} дн.</span>`;
+              }
+              updateSummary();
+            }
+          },
+          onError: function (err) {
+            console.error('CDEK Widget error:', err);
+            const statusEl = document.getElementById('cdek-status');
+            if (statusEl) {
+              statusEl.innerText = 'Ошибка загрузки карты СДЭК';
+              statusEl.style.color = 'var(--color-error)';
+            }
           }
-        },
-        onError: function (err) {
-          console.error('CDEK Widget error:', err);
-          document.getElementById('cdek-status').innerText = 'Ошибка загрузки карты СДЭК';
-          document.getElementById('cdek-status').style.color = 'var(--color-error)';
+        });
+      } catch (err) {
+        console.error('Ошибка инициализации виджета СДЭК:', err);
+        const statusEl = document.getElementById('cdek-status');
+        if (statusEl) {
+          statusEl.innerText = 'Ошибка инициализации виджета: ' + err.message;
+          statusEl.style.color = 'var(--color-error)';
         }
-      });
+      }
     }
 
     function restartCdekWidget() {
-      // Уничтожаем старый виджет и создаём новый
       if (cdekWidget) {
         try { cdekWidget.destroy(); } catch {}
         cdekWidget = null;
       }
       selectedTariff = null;
       selectedOffice = null;
-      document.getElementById('selected-tariff-display').innerHTML = 'Тариф не выбран — кликните по ПВЗ на карте';
+      const display = document.getElementById('selected-tariff-display');
+      if (display) display.innerHTML = 'Тариф не выбран — кликните по ПВЗ на карте';
       updateSummary();
       initCdekWidget();
     }
@@ -1558,7 +1655,7 @@
       const return_url = returnBase + '?payment=success';
 
       const orderData = {
-        amount: cartTotal() + (selectedTariff ? selectedTariff.delivery_sum : 0),
+        amount: cartTotal() + (selectedTariff ? (selectedTariff.delivery_sum || 0) : 0),
         description: `Заказ DEVIANCE: ${cart.map(i => i.name + ' ×' + i.qty).join(', ')}`,
         return_url: return_url,
         metadata: {
@@ -1608,10 +1705,10 @@
         return r.json();
       })
       .then(data => {
-        if (data.confirmation_url) {
+        if (data && data.confirmation_url) {
           window.location.href = data.confirmation_url;
         } else {
-          throw new Error(data.error || 'Не удалось создать платёж');
+          throw new Error((data && data.error) || 'Не удалось создать платёж');
         }
       })
       .catch(e => {
@@ -1628,23 +1725,31 @@
     // ОБРАБОТКА ВОЗВРАТА ПОСЛЕ ОПЛАТЫ
     // ============================================================
     (function handlePaymentReturn() {
-      const params = new URLSearchParams(window.location.search);
-      const paymentStatus = params.get('payment');
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const paymentStatus = params.get('payment');
 
-      if (paymentStatus === 'success') {
-        const banner = document.getElementById('payment-banner-success');
-        banner.style.display = 'block';
-        setTimeout(() => { banner.style.display = 'none'; }, 8000);
+        if (paymentStatus === 'success') {
+          const banner = document.getElementById('payment-banner-success');
+          if (banner) {
+            banner.style.display = 'block';
+            setTimeout(() => { banner.style.display = 'none'; }, 8000);
+          }
 
-        cart = [];
-        syncCartBadges();
-        try { sessionStorage.removeItem('deviance_pending_order'); } catch {}
-        window.history.replaceState({}, '', window.location.pathname);
-      } else if (paymentStatus === 'canceled') {
-        const banner = document.getElementById('payment-banner-canceled');
-        banner.style.display = 'block';
-        setTimeout(() => { banner.style.display = 'none'; }, 6000);
-        window.history.replaceState({}, '', window.location.pathname);
+          cart = [];
+          syncCartBadges();
+          try { sessionStorage.removeItem('deviance_pending_order'); } catch {}
+          window.history.replaceState({}, '', window.location.pathname);
+        } else if (paymentStatus === 'canceled') {
+          const banner = document.getElementById('payment-banner-canceled');
+          if (banner) {
+            banner.style.display = 'block';
+            setTimeout(() => { banner.style.display = 'none'; }, 6000);
+          }
+          window.history.replaceState({}, '', window.location.pathname);
+        }
+      } catch (err) {
+        console.error('Payment return handler error:', err);
       }
     })();
 
