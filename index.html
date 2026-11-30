@@ -375,7 +375,7 @@
     }
     #cdek-map { width: 100%; height: 55vh; min-height: 400px; }
 
-    /* Тарифы СДЭК */
+    /* Тарифы СДЭК (скрыты, но работают в фоне) */
     .tariffs-container {
       grid-column: 1 / -1;
       padding: var(--spacing-md);
@@ -783,14 +783,15 @@
             <div id="cdek-map"></div>
           </div>
           <span class="field-hint" id="cdek-status">Карта загрузится после указания города</span>
+          <span class="field-hint" style="margin-top:6px; color:var(--color-muted); opacity:0.7;">
+            Если карта не работает — перезагрузите страницу или используйте VPN
+          </span>
         </div>
 
-        <!-- Контейнер тарифов (из рабочего кода) -->
-        <div class="tariffs-container" id="tariffs-container" style="display: none;">
-          <h3>Доступные тарифы СДЭК</h3>
-          <div id="tariffs-list">
-            <div class="cart-empty">Добавьте товар в корзину, чтобы рассчитать стоимость доставки.</div>
-          </div>
+        <!-- Скрытый контейнер тарифов (работает в фоне) -->
+        <div class="tariffs-container" id="tariffs-container" style="display:none !important;">
+          <h3 style="display:none;">Доступные тарифы СДЭК</h3>
+          <div id="tariffs-list"></div>
         </div>
 
         <div class="field full">
@@ -1258,7 +1259,6 @@
         setTimeout(() => { btn.innerText = originalText; }, 1000);
       }
 
-      // Пересоздаём виджет СДЭК с новыми габаритами
       if (cdekWidget) restartCdekWidget();
     }
 
@@ -1472,7 +1472,6 @@
         statusEl.innerText = `✓ ${cityName} — координаты получены`;
         statusEl.style.color = 'var(--color-success)';
 
-        // Пересоздаём виджет с новым городом
         restartCdekWidget();
       } catch (err) {
         console.error('Geocoder error:', err);
@@ -1698,7 +1697,6 @@
       const container = document.getElementById('cdek-map');
       if (!container) return;
 
-      // Уничтожаем старый виджет
       if (cdekWidget && typeof cdekWidget.destroy === 'function') {
         try { cdekWidget.destroy(); } catch (e) {}
       }
@@ -1746,10 +1744,6 @@
             console.log('✓ CDEK Widget ready');
             if (statusEl) { statusEl.innerText = '✓ Карта СДЭК загружена. Выберите ПВЗ.'; statusEl.style.color = 'var(--color-success)'; }
           },
-          onError: function (error) {
-            console.error('CDEK Widget error:', error);
-            if (statusEl) { statusEl.innerText = 'Ошибка загрузки карты СДЭК'; statusEl.style.color = 'var(--color-error)'; }
-          },
           onCalculate: function (data) {
             console.log('CDEK onCalculate data:', JSON.stringify(data));
             if (!data || !data[0]) {
@@ -1795,10 +1789,13 @@
                   `<span style="color: var(--color-muted); font-size: 13px;">Доставка: ${formatPrice(selectedTariff.delivery_sum || 0)} · Срок: ${selectedTariff.period_min || '?'}–${selectedTariff.period_max || '?'} дн.</span>`;
               }
             }
+          },
+          onError: function (err) {
+            console.error('CDEK Widget error:', err);
+            if (statusEl) { statusEl.innerText = 'Ошибка загрузки карты СДЭК'; statusEl.style.color = 'var(--color-error)'; }
           }
         });
 
-        // Таймаут на случай если onReady не сработает
         setTimeout(() => {
           if (!widgetReady && statusEl) {
             statusEl.innerText = '⚠ Карта загружается дольше обычного...';
@@ -1812,6 +1809,10 @@
     }
 
     function restartCdekWidget() {
+      if (cdekWidget) {
+        try { cdekWidget.destroy(); } catch {}
+        cdekWidget = null;
+      }
       selectedTariff = null;
       selectedOffice = null;
       availableTariffs = [];
