@@ -1176,7 +1176,7 @@
         setTimeout(() => { btn.innerText = originalText; }, 1000);
       }
 
-      // Перезапускаем виджет СДЭК после добавления товара (чтобы пересчитать тарифы с новыми габаритами)
+      // Перезапускаем виджет СДЭК после добавления товара
       if (cdekWidget && recipientLocation.code) {
         restartCdekWidget();
       }
@@ -1290,7 +1290,6 @@
         if (!cdekWidget && recipientLocation.code) {
           initCdekWidget();
         } else if (cdekWidget && recipientLocation.code) {
-          // Если виджет уже есть, но корзина изменилась — перезапускаем
           restartCdekWidget();
         }
       }, 300);
@@ -1420,6 +1419,9 @@
 
     // ============================================================
     // ЯНДЕКС ГЕОСАДЖЕСТ
+    // ВАЖНО: ymaps.suggest возвращает массив объектов:
+    // { title: "строка", subtitle: "строка", address: "строка", tags: [...] }
+    // title — СТРОКА, не объект { text: "..." }!
     // ============================================================
     const addressInput = document.getElementById('f-address');
     const geosuggestDropdown = document.getElementById('geosuggest-dropdown');
@@ -1458,6 +1460,7 @@
 
       try {
         const fullQuery = recipientLocation.city ? `${recipientLocation.city}, ${query}` : query;
+
         const results = await ymaps.suggest(fullQuery, { results: 5, types: 'biz,geo' });
 
         const items = Array.isArray(results) ? results : [];
@@ -1474,6 +1477,7 @@
           const div = document.createElement('div');
           div.className = 'geosuggest-item';
 
+          // ВАЖНО: item.title — СТРОКА, не объект!
           const title = typeof item.title === 'string' ? item.title : '';
           const address = typeof item.address === 'string' ? item.address : '';
           const subtitle = typeof item.subtitle === 'string' ? item.subtitle : '';
@@ -1541,11 +1545,11 @@
           lang: 'rus',
           currency: 'RUB',
           
-          // ИСПРАВЛЕННАЯ КОНФИГУРАЦИЯ ТАРИФОВ
+          // ИЗМЕНЁННАЯ КОНФИГУРАЦИЯ ТАРИФОВ
           tariffs: {
-            office: [233, 137, 139],  // Посылка склад-склад, Магистральный экспресс склад-склад, Экспресс лайт склад-склад
-            door: [234, 136, 138],    // Посылка склад-дверь, Магистральный экспресс склад-дверь, Экспресс лайт склад-дверь
-            pickup: [],               // Пусто — не используем
+            office: [234, 136],  // Посылка склад-дверь, Магистральный экспресс склад-дверь
+            door: [233, 137],    // Посылка склад-склад, Магистральный экспресс склад-склад
+            pickup: [],          // Пусто — не используем
           },
           
           // ВСЕ ФИЛЬТРЫ ВКЛЮЧЕНЫ
