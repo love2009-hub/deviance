@@ -304,19 +304,6 @@
       border-bottom: 1px solid var(--color-light-rule);
     }
 
-    .section-eyebrow {
-      font-family: var(--font-mono);
-      font-weight: 500;
-      font-size: 10px;
-      line-height: 18px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #010101;
-      opacity: 0.55;
-      display: block;
-      margin-bottom: 12px;
-    }
-
     .section-title {
       font-family: var(--font-serif);
       font-weight: 400;
@@ -790,6 +777,40 @@
     }
     .form-error.show { display: block; }
 
+    /* Success / canceled banners */
+    .payment-banner {
+      position: fixed;
+      top: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 520px;
+      width: calc(100% - 32px);
+      padding: 16px 20px;
+      border-radius: var(--radius-action);
+      font-family: var(--font-display);
+      font-size: 14px;
+      line-height: 1.5;
+      z-index: 300;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    }
+    .payment-banner.success {
+      background: #0f2a1a;
+      border: 1px solid #2a6b45;
+      color: #d6f5e3;
+    }
+    .payment-banner.canceled {
+      background: #2a1414;
+      border: 1px solid #6b2a2a;
+      color: #f5d6d6;
+    }
+    .payment-banner .label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+    }
+
     /* Responsive */
     @media (max-width: 768px) {
       .header { width: calc(100% - 32px); padding: 0 12px; }
@@ -847,6 +868,16 @@
   </style>
 </head>
 <body>
+
+  <!-- Payment banners -->
+  <div id="payment-banner-success" class="payment-banner success" style="display:none;">
+    <span class="label">✓ ОПЛАТА ПРОШЛА УСПЕШНО</span>
+    Мы свяжемся с вами в Telegram для подтверждения заказа. Чек отправлен на email.
+  </div>
+  <div id="payment-banner-canceled" class="payment-banner canceled" style="display:none;">
+    <span class="label">✕ ОПЛАТА ОТМЕНЕНА</span>
+    Заказ не был оплачен. Корзина сохранена — можно попробовать снова.
+  </div>
 
   <!-- Header -->
   <header class="header">
@@ -1229,6 +1260,9 @@
   </div>
 
   <script>
+    // ===================== YOOKASSA CONFIG =====================
+    const YOOKASSA_WORKER_URL = 'https://deviance.aroslavrazzivin.workers.dev/create-payment';
+
     // Product Data
     const products = [
       {
@@ -1462,11 +1496,9 @@
       setTimeout(() => { btn.innerText = originalText; }, 1000);
     }
 
-    // Синхронизация бейджей на обеих иконках корзины
     function syncCartBadges() {
       const totalQty = cart.reduce((s, i) => s + i.qty, 0);
 
-      // Бейдж в шапке (главная страница) — БЕЛЫЙ
       const headerBtn = document.getElementById('cart-header-btn');
       if (headerBtn) {
         let badge = headerBtn.querySelector('.cart-badge');
@@ -1484,7 +1516,6 @@
         }
       }
 
-      // Бейдж в модалке товара (страница товара) — ЧЁРНЫЙ
       const modalBtn = document.getElementById('cart-modal-btn');
       if (modalBtn) {
         let badge = modalBtn.querySelector('.cart-badge');
@@ -1596,7 +1627,7 @@
       return d.length === 11 && d.startsWith('7') && d[1] === '9';
     }
 
-    // ============ CHECKOUT VALIDATION ============
+    // ============ CHECKOUT + YOOKASSA ============
     function submitOrder(e) {
       e.preventDefault();
       const err = document.getElementById('form-error');
@@ -1621,17 +1652,111 @@
         return false;
       }
 
-      // TODO: интеграция с ЮKassa — сюда передаётся cart + данные формы
+      if (cart.length === 0) {
+        err.innerText = '— Корзина пуста';
+        err.classList.add('show');
+        return false;
+      }
+
+      // Return URL — сюда ЮKassa вернёт пользователя после оплаты
+      const returnBase = window.location.origin + window.location.pathname;
+      const return_url = returnBase + '?payment=success';
+
+      const orderData = {
+        amount: cartTotal(),
+        description: `Заказ на сайте Deviance: ${cart.map(i => i.name + ' ×' + i.qty).join(', ')}`,
+        return_url: return_url,
+        metadata: {
+          items: cart.map(i => ({
+            name: i.name,
+            size: i.size,
+            color: COLOR_NAMES[i.color] || i.color,
+            qty: i.qty,
+            price: i.priceNum,
+          })),
+          customer: {
+            email: email.value.trim(),
+            phone: phoneInput.value.trim(),
+            name: name.value.trim(),
+            telegram: document.getElementById('f-tg').value.trim() || null,
+            city: city.value.trim(),
+            pvz: pvz.value.trim(),
+          },
+        },
+      };
+
       const btn = document.getElementById('pay-btn');
       btn.disabled = true;
       btn.innerText = 'Переход к оплате…';
-      setTimeout(() => {
+      err.classList.remove('show');
+
+      // Сохраняем заказ на случай возврата
+      try {
+        sessionStorage.setItem('deviance_pending_order', JSON.stringify({
+          items: orderData.metadata.items,
+          customer: orderData.metadata.customer,
+          amount: orderData.amount,
+          created_at: Date.now(),
+        }));
+      } catch (e) {}
+
+      fetch(YOOKASSA_WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(orderData),
+      })
+      .then(r => {
+        if (!r.ok) throw new Error('Worker ответил с ошибкой ' + r.status);
+        return r.json();
+      })
+      .then(data => {
+        if (data.confirmation_url) {
+          // Перенаправляем пользователя на страницу оплаты ЮKassa
+          window.location.href = data.confirmation_url;
+        } else {
+          throw new Error(data.error || 'Не удалось создать платёж');
+        }
+      })
+      .catch(e => {
         btn.disabled = false;
         btn.innerText = 'Оплатить';
-        alert('Заказ сформирован. Интеграция с ЮKassa будет подключена здесь.\n\nТоваров: ' + cart.reduce((s,i)=>s+i.qty,0) + ' · Итого: ' + formatPrice(cartTotal()));
-      }, 800);
+        err.innerText = '— ' + (e.message || 'Ошибка соединения с платёжной системой. Попробуйте ещё раз.');
+        err.classList.add('show');
+      });
+
       return false;
     }
+
+    // ============ PAYMENT RETURN HANDLER ============
+    (function handlePaymentReturn() {
+      const params = new URLSearchParams(window.location.search);
+      const paymentStatus = params.get('payment');
+
+      if (paymentStatus === 'success') {
+        const pending = (() => {
+          try { return JSON.parse(sessionStorage.getItem('deviance_pending_order')); } catch { return null; }
+        })();
+
+        if (pending) {
+          const banner = document.getElementById('payment-banner-success');
+          banner.style.display = 'block';
+          setTimeout(() => { banner.style.display = 'none'; }, 8000);
+
+          // Очищаем корзину
+          cart = [];
+          syncCartBadges();
+          try { sessionStorage.removeItem('deviance_pending_order'); } catch {}
+        }
+
+        // Чистим URL
+        window.history.replaceState({}, '', window.location.pathname);
+      } else if (paymentStatus === 'canceled') {
+        const banner = document.getElementById('payment-banner-canceled');
+        banner.style.display = 'block';
+        setTimeout(() => { banner.style.display = 'none'; }, 6000);
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+    })();
 
     // ============ NAV HELPERS ============
     function closeModal(id) {
