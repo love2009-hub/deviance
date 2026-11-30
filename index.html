@@ -1175,6 +1175,11 @@
         btn.innerText = "Добавлено ✓";
         setTimeout(() => { btn.innerText = originalText; }, 1000);
       }
+
+      // Перезапускаем виджет СДЭК после добавления товара (чтобы пересчитать тарифы с новыми габаритами)
+      if (cdekWidget && recipientLocation.code) {
+        restartCdekWidget();
+      }
     }
 
     function syncCartBadges() {
@@ -1284,6 +1289,9 @@
       setTimeout(() => {
         if (!cdekWidget && recipientLocation.code) {
           initCdekWidget();
+        } else if (cdekWidget && recipientLocation.code) {
+          // Если виджет уже есть, но корзина изменилась — перезапускаем
+          restartCdekWidget();
         }
       }, 300);
     }
@@ -1322,7 +1330,7 @@
     }
 
     // ============================================================
-    // ЯНДЕКС ГЕОКОДЕР (ymaps.geocode — JS API)
+    // ЯНДЕКС ГЕОКОДЕР
     // ============================================================
     async function searchCity() {
       const cityInput = document.getElementById('f-city');
@@ -1411,10 +1419,7 @@
     });
 
     // ============================================================
-    // ЯНДЕКС ГЕОСАДЖЕСТ (ymaps.suggest — JS API)
-    // ВАЖНО: ymaps.suggest возвращает массив объектов:
-    // { title: "строка", subtitle: "строка", address: "строка", tags: [...] }
-    // title — СТРОКА, не объект { text: "..." }!
+    // ЯНДЕКС ГЕОСАДЖЕСТ
     // ============================================================
     const addressInput = document.getElementById('f-address');
     const geosuggestDropdown = document.getElementById('geosuggest-dropdown');
@@ -1453,7 +1458,6 @@
 
       try {
         const fullQuery = recipientLocation.city ? `${recipientLocation.city}, ${query}` : query;
-
         const results = await ymaps.suggest(fullQuery, { results: 5, types: 'biz,geo' });
 
         const items = Array.isArray(results) ? results : [];
@@ -1470,7 +1474,6 @@
           const div = document.createElement('div');
           div.className = 'geosuggest-item';
 
-          // ВАЖНО: item.title — СТРОКА, не объект!
           const title = typeof item.title === 'string' ? item.title : '';
           const address = typeof item.address === 'string' ? item.address : '';
           const subtitle = typeof item.subtitle === 'string' ? item.subtitle : '';
@@ -1513,22 +1516,19 @@
       if (!mapEl) return;
       mapEl.innerHTML = '';
 
+      // Формируем goods из корзины — все поля ЧИСЛА
       const goods = cart.map(item => ({
         name: item.name,
         ware_key: item.productId,
-        amount: item.qty,
-        weight: item.dimensions.weight,
-        length: item.dimensions.length,
-        width: item.dimensions.width,
-        height: item.dimensions.height,
+        amount: Number(item.qty) || 1,
+        weight: Number(item.dimensions.weight) || 0,
+        length: Number(item.dimensions.length) || 0,
+        width: Number(item.dimensions.width) || 0,
+        height: Number(item.dimensions.height) || 0,
       }));
 
-      console.log('Initializing CDEK widget with:', {
-        from: SENDER_CITY,
-        defaultLocation: recipientLocation.city,
-        goods: goods,
-        servicePath: `${WORKER_URL}/cdek`
-      });
+      console.log('📦 CDEK goods:', goods);
+      console.log('📍 CDEK from:', SENDER_CITY, 'to:', recipientLocation.city);
 
       try {
         cdekWidget = new window.CDEKWidget({
@@ -1540,15 +1540,33 @@
           goods: goods,
           lang: 'rus',
           currency: 'RUB',
-          tariffs: { office: [234, 136], door: [233, 137] },
-          hideDeliveryOptions: { office: false, door: false },
+          
+          // ИСПРАВЛЕННАЯ КОНФИГУРАЦИЯ ТАРИФОВ
+          tariffs: {
+            office: [233, 137, 139],  // Посылка склад-склад, Магистральный экспресс склад-склад, Экспресс лайт склад-склад
+            door: [234, 136, 138],    // Посылка склад-дверь, Магистральный экспресс склад-дверь, Экспресс лайт склад-дверь
+            pickup: [],               // Пусто — не используем
+          },
+          
+          // ВСЕ ФИЛЬТРЫ ВКЛЮЧЕНЫ
+          hideFilters: {
+            all: false,
+          },
+          
+          hideDeliveryOptions: {
+            office: false,
+            door: false,
+            pickup: true,
+          },
+          
           onReady: function () {
             console.log('✓ CDEK Widget ready');
             const s = document.getElementById('cdek-status');
-            if (s) { s.innerText = '✓ Карта СДЭК загружена. Выберите ПВЗ.'; s.style.color = 'var(--color-success)'; }
+            if (s) { s.innerText = '✓ Карта СДЭК загружена. Выберите ПВЗ для расчёта тарифов.'; s.style.color = 'var(--color-success)'; }
           },
+          
           onChoose: function (...args) {
-            console.log('CDEK onChoose args:', args);
+            console.log('🎯 CDEK onChoose args:', args);
             const flatArgs = Array.isArray(args) ? args.flat(2) : [args];
 
             let foundTariff = null;
@@ -1558,8 +1576,10 @@
               if (!arg || typeof arg !== 'object') continue;
               if (arg.delivery_sum !== undefined && arg.tariff_code !== undefined) {
                 foundTariff = arg;
+                console.log('💰 Found tariff:', foundTariff);
               } else if (arg.city || arg.address || arg.address_full || arg.name) {
                 foundOffice = arg;
+                console.log('📍 Found office:', foundOffice);
               }
             }
 
@@ -1590,12 +1610,19 @@
                   `<span style="color: var(--color-muted); font-size: 13px;">Доставка: ${formatPrice(foundTariff.delivery_sum || 0)} · Срок: ${foundTariff.period_min || '?'}–${foundTariff.period_max || '?'} дн.</span>`;
               }
               updateSummary();
+            } else {
+              console.warn('⚠️ Тариф не найден в onChoose. Проверьте Worker и API СДЭК.');
+              const display = document.getElementById('selected-tariff-display');
+              if (display) {
+                display.innerHTML = '<span style="color: var(--color-error);">⚠ Тариф не рассчитан. Проверьте консоль браузера.</span>';
+              }
             }
           },
+          
           onError: function (err) {
-            console.error('CDEK Widget error:', err);
+            console.error('❌ CDEK Widget error:', err);
             const s = document.getElementById('cdek-status');
-            if (s) { s.innerText = 'Ошибка загрузки карты СДЭК'; s.style.color = 'var(--color-error)'; }
+            if (s) { s.innerText = 'Ошибка загрузки карты СДЭК: ' + (err.message || 'неизвестная ошибка'); s.style.color = 'var(--color-error)'; }
           }
         });
       } catch (err) {
