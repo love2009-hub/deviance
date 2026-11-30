@@ -9,13 +9,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
+  <!-- Яндекс Карты JS API (для геокодера и геосаджеста) -->
   <script src="https://api-maps.yandex.ru/2.1/?apikey=972c2b0a-3090-439e-982f-4692ad4ab994&lang=ru_RU"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@cdek-it/widget@4"></script>
+  <!-- Виджет СДЭК v4 -->
+  <script src="https://cdn.jsdelivr.net/npm/@cdek-it/widget@4" charset="utf-8"></script>
 
   <style>
     :root {
       --color-canvas: #1a1c1c;
-      --color-black: #000000;
       --color-ink: #f0f0f0;
       --color-muted: #a1a4a5;
       --color-link: #abafb4;
@@ -27,6 +28,9 @@
       --color-light-faint: rgba(1, 1, 1, 0.05);
       --color-success: #2a6b45;
       --color-error: #e05555;
+      --color-status-info: #055160;
+      --color-status-info-bg: #cff4fc;
+      --color-status-info-border: #9eeaf9;
 
       --font-serif: 'Instrument Serif', Georgia, serif;
       --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -62,6 +66,7 @@
 
     .label { font-family: var(--font-mono); font-weight: 500; font-size: 10px; line-height: 18px; text-transform: uppercase; letter-spacing: -0.02em; }
 
+    /* Header */
     .header {
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
       width: calc(100% - 32px); max-width: 1280px; height: 58px;
@@ -97,6 +102,7 @@
     .hamburger.active span:nth-child(2) { opacity: 0; }
     .hamburger.active span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
 
+    /* Mobile Menu */
     .mobile-menu {
       position: fixed; top: 0; left: 0; width: 100%; height: 100%;
       background: rgba(0, 0, 0, 0.97); backdrop-filter: blur(12px); z-index: 150;
@@ -117,6 +123,7 @@
     }
     .mobile-menu .tg-link { font-size: 24px; opacity: 0.7; }
 
+    /* Hero */
     .hero {
       position: relative; height: 100vh; width: 100%;
       display: flex; align-items: center; justify-content: center;
@@ -145,6 +152,7 @@
     }
     .hero-cta:hover { border-color: rgba(255,255,255,0.9); background: rgba(0, 0, 0, 0.4); }
 
+    /* Collection */
     .collection { padding: var(--spacing-xxxl) var(--spacing-md); width: 100%; background: var(--color-cream); color: #010101; }
     .collection-inner { max-width: 1280px; margin: 0 auto; }
     .section-head { margin-bottom: var(--spacing-xl); padding-bottom: var(--spacing-md); border-bottom: 1px solid var(--color-light-rule); }
@@ -174,6 +182,7 @@
     .product-name { font-family: var(--font-display); font-size: 14px; line-height: 1.6; padding: 0 4px; color: #010101; }
     .product-price { font-family: var(--font-display); font-weight: 500; font-size: 15px; padding: 4px 4px 0; color: #010101; }
 
+    /* About */
     .about { padding: var(--spacing-xxxl) var(--spacing-md); width: 100%; background: var(--color-cream); color: #010101; }
     .about-inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--spacing-lg); align-items: center; }
     .about-images { position: relative; height: 600px; width: 100%; }
@@ -184,6 +193,7 @@
     .about-text h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(40px, 5vw, 56px); line-height: 1.15; letter-spacing: -0.05em; margin-bottom: var(--spacing-md); color: #010101; }
     .about-text p { font-family: var(--font-display); font-size: 22px; line-height: 1.3; opacity: 0.9; max-width: 520px; color: #010101; }
 
+    /* Contacts */
     .contacts { padding: var(--spacing-xxxl) var(--spacing-md) 40px; max-width: 1280px; margin: 0 auto; }
     .contacts-inner { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-lg); padding: var(--spacing-xxl) var(--spacing-lg); border-top: 1px solid var(--color-edge-subtle); border-bottom: 1px solid var(--color-edge-subtle); }
     .contacts-heading h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(40px, 6vw, 56px); line-height: 1.2; letter-spacing: -0.05em; margin-bottom: var(--spacing-sm); }
@@ -194,6 +204,7 @@
     .contact-link { color: var(--color-link); text-decoration: none; font-size: 18px; transition: color 0.15s; }
     .contact-link:hover { color: var(--color-ink); }
 
+    /* Footer */
     .footer { border-top: 1px solid var(--color-edge-subtle); padding: var(--spacing-footer) var(--spacing-md); text-align: center; }
     .footer-content { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--spacing-sm); align-items: center; }
     .footer-brand { font-family: var(--font-serif); font-size: 24px; color: var(--color-ink); }
@@ -205,6 +216,7 @@
     }
     .footer-btn:hover { background: rgba(255,255,255,0.9); color: #000; }
 
+    /* Modals */
     .modal-page { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--color-canvas); z-index: 200; overflow-y: auto; display: none; padding: var(--spacing-md); }
     .modal-page.active { display: block; }
     .back-btn {
@@ -220,6 +232,7 @@
     .legal-text p { margin-bottom: var(--spacing-sm); }
     .legal-text strong { color: var(--color-ink); }
 
+    /* Product Detail Modal */
     .product-detail-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--color-cream); color: #010101; z-index: 200; overflow-y: auto; display: none; }
     .product-detail-modal.active { display: block; }
     .product-detail-header {
@@ -282,6 +295,7 @@
     .accordion-content-inner ul li span:first-child { font-weight: 500; }
     .accordion-content-inner ul li span:last-child { color: var(--color-muted); }
 
+    /* ============ CART PAGE ============ */
     .cart-page { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--color-canvas); z-index: 200; overflow-y: auto; display: none; padding: var(--spacing-md); }
     .cart-page.active { display: block; }
     .cart-inner { max-width: 1024px; margin: 0 auto; }
@@ -361,6 +375,55 @@
     }
     #cdek-map { width: 100%; height: 55vh; min-height: 400px; }
 
+    /* Тарифы СДЭК */
+    .tariffs-container {
+      grid-column: 1 / -1;
+      padding: var(--spacing-md);
+      background: rgba(24,25,28,0.5);
+      border: 1px solid var(--color-edge-subtle);
+      border-radius: var(--radius);
+    }
+    .tariffs-container h3 {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-muted);
+      margin-bottom: var(--spacing-sm);
+    }
+    .tariff-category { margin-bottom: var(--spacing-md); }
+    .tariff-category:last-child { margin-bottom: 0; }
+    .tariff-category h4 {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-ink);
+      margin-bottom: var(--spacing-xs);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--color-edge-subtle);
+    }
+    .tariff-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--color-edge-subtle);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tariff-card:hover { background: rgba(0,0,0,0.5); border-color: var(--color-edge); }
+    .tariff-card.selected {
+      border-color: var(--color-success);
+      background: rgba(42,107,69,0.15);
+    }
+    .tariff-name { font-weight: 500; color: var(--color-ink); font-size: 14px; }
+    .tariff-details { display: flex; gap: var(--spacing-sm); align-items: center; }
+    .tariff-days { font-family: var(--font-mono); font-size: 11px; color: var(--color-muted); }
+    .tariff-price { font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--color-ink); }
+
     .cart-summary {
       grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px;
       padding: var(--spacing-md) 0; border-top: 1px solid var(--color-edge); margin-top: var(--spacing-md);
@@ -382,6 +445,19 @@
     .pay-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
     .form-error { grid-column: 1 / -1; font-family: var(--font-mono); font-size: 11px; color: var(--color-error); display: none; }
     .form-error.show { display: block; }
+
+    .status-msg {
+      grid-column: 1 / -1;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      line-height: 1.4;
+      display: none;
+    }
+    .status-msg.show { display: block; }
+    .status-msg.error { background: rgba(224,85,85,0.1); border: 1px solid var(--color-error); color: #f5d6d6; }
+    .status-msg.success { background: rgba(42,107,69,0.1); border: 1px solid var(--color-success); color: #d6f5e3; }
+    .status-msg.info { background: rgba(5,81,96,0.1); border: 1px solid var(--color-status-info-border); color: var(--color-status-info-bg); }
 
     .payment-banner {
       position: fixed; top: 90px; left: 50%; transform: translateX(-50%);
@@ -444,6 +520,7 @@
 </head>
 <body>
 
+  <!-- Payment banners -->
   <div id="payment-banner-success" class="payment-banner success" style="display:none;">
     <span class="label">✓ ОПЛАТА ПРОШЛА УСПЕШНО</span>
     Мы свяжемся с вами в Telegram для подтверждения заказа. Чек отправлен на email.
@@ -453,6 +530,7 @@
     Заказ не был оплачен. Корзина сохранена — можно попробовать снова.
   </div>
 
+  <!-- Header -->
   <header class="header">
     <div class="header-left">
       <button class="hamburger" id="hamburger-btn" onclick="toggleMenu()">
@@ -473,6 +551,7 @@
     </div>
   </header>
 
+  <!-- Mobile Menu -->
   <div class="mobile-menu" id="mobile-menu">
     <button class="mobile-menu-close" onclick="toggleMenu()" aria-label="Закрыть меню">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -488,6 +567,7 @@
     </a>
   </div>
 
+  <!-- Hero -->
   <section id="hero" class="hero">
     <div class="hero-bg"></div>
     <img class="hero-bg-img" src="https://lh3.googleusercontent.com/pw/AP1GczM6wkFGqOu5cGYoxiYeozaTUI4Lot9gaRDXNQfgZirhegvP5JINQS1GI33ROmQvvavaLKpsbwSWmG5h9eHvZnYdlfUc68WD-gFvGIDtiVW2WAu4MSqj=w1200" alt="DEVIANCE">
@@ -496,6 +576,7 @@
     </div>
   </section>
 
+  <!-- Collection -->
   <section id="collection" class="collection">
     <div class="collection-inner">
       <div class="section-head">
@@ -505,6 +586,7 @@
     </div>
   </section>
 
+  <!-- About -->
   <section id="about" class="about">
     <div class="about-inner">
       <div class="about-images">
@@ -519,6 +601,7 @@
     </div>
   </section>
 
+  <!-- Contacts -->
   <section id="contacts" class="contacts">
     <div class="contacts-inner">
       <div class="contacts-heading">
@@ -538,6 +621,7 @@
     </div>
   </section>
 
+  <!-- Footer -->
   <footer class="footer">
     <div class="footer-content">
       <p class="footer-brand">© 2026 Deviance</p>
@@ -549,6 +633,7 @@
     </div>
   </footer>
 
+  <!-- Product Detail Modal -->
   <div id="product-detail-modal" class="product-detail-modal">
     <div class="product-detail-header">
       <button class="back-btn" onclick="closeProductDetail()">← Назад</button>
@@ -634,6 +719,7 @@
     </div>
   </div>
 
+  <!-- ============ CART PAGE ============ -->
   <div id="cart-page" class="cart-page">
     <div class="cart-inner">
       <button class="back-btn" onclick="closeCart()">← Назад в каталог</button>
@@ -699,12 +785,22 @@
           <span class="field-hint" id="cdek-status">Карта загрузится после указания города</span>
         </div>
 
+        <!-- Контейнер тарифов (из рабочего кода) -->
+        <div class="tariffs-container" id="tariffs-container" style="display: none;">
+          <h3>Доступные тарифы СДЭК</h3>
+          <div id="tariffs-list">
+            <div class="cart-empty">Добавьте товар в корзину, чтобы рассчитать стоимость доставки.</div>
+          </div>
+        </div>
+
         <div class="field full">
           <label>Выбранный тариф доставки</label>
           <div id="selected-tariff-display" style="padding: 12px 16px; background: rgba(24,25,28,0.5); border: 1px solid var(--color-edge-subtle); border-radius: var(--radius); font-size: 14px; color: var(--color-muted); min-height: 44px; display: flex; align-items: center;">
-            Тариф не выбран — кликните по ПВЗ на карте
+            Тариф не выбран — выберите из списка выше или кликните по ПВЗ на карте
           </div>
         </div>
+
+        <div class="status-msg" id="status-msg"></div>
 
         <div class="cart-summary" id="cart-summary" style="display: none;">
           <div class="summary-row">
@@ -729,6 +825,7 @@
     </div>
   </div>
 
+  <!-- Offer Page -->
   <div id="offer-page" class="modal-page">
     <button class="back-btn" onclick="closeModal('offer-page')">← Назад</button>
     <div class="legal-text">
@@ -788,6 +885,7 @@
     </div>
   </div>
 
+  <!-- Privacy Policy Page -->
   <div id="privacy-page" class="modal-page">
     <button class="back-btn" onclick="closeModal('privacy-page')">← Назад</button>
     <div class="legal-text">
@@ -847,24 +945,7 @@
     const SENDER_CITY = 'Чебоксары';
 
     // ============================================================
-    // ЕДИНЫЙ СПРАВОЧНИК ГАБАРИТОВ ПО productId
-    // Габариты НЕ зависят от размера и цвета — всегда одинаковые
-    // для одного товара. Это единственный источник истины.
-    // ============================================================
-    const PRODUCT_DIMENSIONS = {
-      wildman: { width: 30, height: 40, length: 5,  weight: 300 }, // Футболка
-      deviant: { width: 40, height: 50, length: 10, weight: 800 }, // Худи
-      risky:   { width: 35, height: 45, length: 8,  weight: 700 }, // Джинсы
-      chaos:   { width: 30, height: 40, length: 5,  weight: 400 }, // Лонгслив
-    };
-
-    // Получить габариты товара по его id (fallback — дефолтные)
-    function getDimensions(productId) {
-      return PRODUCT_DIMENSIONS[productId] || { width: 30, height: 40, length: 5, weight: 300 };
-    }
-
-    // ============================================================
-    // ТОВАРЫ
+    // ТОВАРЫ (габариты скрыты в JS, передаются в виджет СДЭК)
     // ============================================================
     const products = [
       {
@@ -879,9 +960,10 @@
         oldPrice: 4900,
         sizes: ["2XS", "XS", "S", "M", "L", "XL", "2XL"],
         colors: ["black", "white"],
-        description: "Оверсайз-футболка из кулирки: мягкая, дышащая ткань с добавлением лайкры. Свободный крой и спущенное плечо.",
-        composition: "Кулирка: 92% хлопок, 8% лайкра. Плотность 210 г/м².",
-        care: "Стирка при 30°C. Не отбеливать. Гладить при низкой температуре."
+        dimensions: { width: 30, height: 40, length: 5, weight: 300 },
+        description: "Оверсайз-футболка из кулирки: мягкая, дышащая ткань с добавлением лайкры, поэтому изделие не растягивается и держит форму после стирок. Свободный крой и спущенное плечо дают ту самую посадку, что на фото.",
+        composition: "Кулирка: 92% хлопок, 8% лайкра. Плотность 210 г/м². Свободный оверсайз-крой.",
+        care: "Стирка при 30°C в деликатном режиме, вывернув наизнанку. Не отбеливать. Гладить при низкой температуре."
       },
       {
         id: 'deviant',
@@ -894,9 +976,10 @@
         oldPrice: 10900,
         sizes: ["46", "48", "50", "52"],
         colors: ["black", "white"],
-        description: "Кропнутое худи из плотного футера. На спине объёмная аппликация с вышивкой DEVIANCE.",
-        composition: "Футер 3-нитка диагональ, плотность 480 г/м².",
-        care: "Стирка при 30°C деликатная. Не отбеливать, не сушить в барабане."
+        dimensions: { width: 40, height: 50, length: 10, weight: 800 },
+        description: "Кропнутое худи из плотного футера — тёплое, тяжёлое, держит форму и не обвисает. На спине не просто принт, а объёмная аппликация с вышивкой: фирменный логотип DEVIANCE.",
+        composition: "Футер 3-нитка диагональ, плотность 480 г/м². Аппликация с вышивкой на спине.",
+        care: "Стирка при 30°C в деликатном режиме, вывернув наизнанку, чтобы беречь вышивку. Не отбеливать, не сушить в барабане."
       },
       {
         id: 'risky',
@@ -910,9 +993,10 @@
         oldPrice: 8900,
         sizes: ["S", "M", "L", "XL"],
         colors: ["black", "blue"],
-        description: "Классический деним с посадкой baggy: свободный крой через всю ногу.",
-        composition: "Деним: хлопок с эластаном. Посадка baggy.",
-        care: "Стирка при 30°C. Не отбеливать. Сушить в расправленном виде."
+        dimensions: { width: 35, height: 45, length: 8, weight: 700 },
+        description: "Классический деним с посадкой baggy: свободный крой через всю ногу и чуть заниженная линия талии. Прочная джинсовая ткань, которая со временем садится по фигуре и приобретает индивидуальную посадку.",
+        composition: "Деним из хлопка с добавлением эластана. Свободная посадка baggy.",
+        care: "Стирка при 30°C вывернув наизнанку. Не отбеливать. Сушить в расправленном виде, гладить при средней температуре."
       },
       {
         id: 'chaos',
@@ -925,9 +1009,10 @@
         oldPrice: 5900,
         sizes: ["46", "48", "50", "52"],
         colors: ["black", "white"],
-        description: "Лонгслив из футера 2-нитка — плотнее кулирки, держит форму.",
+        dimensions: { width: 30, height: 40, length: 5, weight: 400 },
+        description: "Лонгслив из футера 2-нитка — плотнее обычной кулирки, держит форму и приятен к телу. Универсальный базовый слой для многослойных образов DEVIANCE.",
         composition: "Футер 2-нитка. Прямой крой.",
-        care: "Стирка при 30°C. Не отбеливать. Гладить с изнанки."
+        care: "Стирка при 30°C. Не отбеливать. Гладить при низкой температуре с изнаночной стороны."
       }
     ];
 
@@ -945,14 +1030,23 @@
     let cdekWidget = null;
     let selectedTariff = null;
     let selectedOffice = null;
+    let availableTariffs = [];
     let geosuggestTimer = null;
     let ymapsReady = false;
+    let widgetReady = false;
 
     // ============================================================
     // УТИЛИТЫ
     // ============================================================
     function formatPrice(n) { return n.toLocaleString('ru-RU') + ' ₽'; }
     function cartTotal() { return cart.reduce((s, i) => s + i.price * i.qty, 0); }
+
+    function setStatus(message, type = 'info') {
+      const el = document.getElementById('status-msg');
+      if (!el) return;
+      el.className = 'status-msg show ' + type;
+      el.innerText = message;
+    }
 
     // ============================================================
     // ОЖИДАНИЕ YMAPS
@@ -977,11 +1071,17 @@
     }
 
     waitForYmaps()
-      .then(() => { ymapsReady = true; console.log('✓ Yandex Maps API готов'); })
+      .then(() => {
+        ymapsReady = true;
+        console.log('✓ Yandex Maps API готов');
+      })
       .catch(err => {
         console.error('✗ Yandex Maps API:', err);
         const statusEl = document.getElementById('city-status');
-        if (statusEl) { statusEl.innerText = '⚠ Яндекс Карты не загрузились.'; statusEl.style.color = 'var(--color-error)'; }
+        if (statusEl) {
+          statusEl.innerText = '⚠ Яндекс Карты не загрузились. Проверьте интернет.';
+          statusEl.style.color = 'var(--color-error)';
+        }
       });
 
     // ============================================================
@@ -1003,7 +1103,7 @@
       `).join('');
       const countEl = document.getElementById('collection-count');
       if (countEl) countEl.innerText = products.length + ' товара';
-      document.querySelectorAll('.product-image-container').forEach(c => addSwipeListener(c));
+      document.querySelectorAll('.product-image-container').forEach(container => addSwipeListener(container));
     }
 
     function addSwipeListener(element) {
@@ -1014,7 +1114,9 @@
         if (!isSwiping) return;
         isSwiping = false;
         const diff = startX - currentX;
-        if (Math.abs(diff) > 50) changeImage(element.dataset.productId, diff > 0 ? 1 : -1);
+        if (Math.abs(diff) > 50) {
+          changeImage(element.dataset.productId, diff > 0 ? 1 : -1);
+        }
       });
     }
 
@@ -1067,6 +1169,7 @@
       document.getElementById('product-detail-modal').classList.add('active');
       document.body.style.overflow = 'hidden';
       window.scrollTo(0, 0);
+
       if (imgEl) addSwipeToDetail(imgEl);
     }
 
@@ -1080,8 +1183,12 @@
       if (!currentDetailProduct || !currentDetailProduct.images) return;
       currentDetailImageIndex = index;
       const imgEl = document.getElementById('detail-main-img');
-      if (imgEl && currentDetailProduct.images[index]) imgEl.src = currentDetailProduct.images[index];
-      document.querySelectorAll('.product-thumbnail').forEach((thumb, i) => thumb.classList.toggle('active', i === index));
+      if (imgEl && currentDetailProduct.images[index]) {
+        imgEl.src = currentDetailProduct.images[index];
+      }
+      document.querySelectorAll('.product-thumbnail').forEach((thumb, i) => {
+        thumb.classList.toggle('active', i === index);
+      });
     }
 
     function addSwipeToDetail(element) {
@@ -1117,7 +1224,7 @@
     }
 
     // ============================================================
-    // КОРЗИНА — габариты ВСЕГДА из справочника по productId
+    // КОРЗИНА
     // ============================================================
     function updateCart() {
       if (!currentDetailProduct) return;
@@ -1136,8 +1243,7 @@
           image: currentDetailProduct.images[0],
           size, color,
           price: currentDetailProduct.price,
-          // ГАБАРИТЫ ИЗ СПРАВОЧНИКА — не зависят от размера/цвета
-          dimensions: getDimensions(currentDetailProduct.id),
+          dimensions: currentDetailProduct.dimensions,
           qty: 1
         });
       }
@@ -1151,10 +1257,14 @@
         btn.innerText = "Добавлено ✓";
         setTimeout(() => { btn.innerText = originalText; }, 1000);
       }
+
+      // Пересоздаём виджет СДЭК с новыми габаритами
+      if (cdekWidget) restartCdekWidget();
     }
 
     function syncCartBadges() {
       const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+
       ['cart-header-btn', 'cart-modal-btn'].forEach(btnId => {
         const btn = document.getElementById(btnId);
         if (!btn) return;
@@ -1162,8 +1272,10 @@
         const isHeader = btnId === 'cart-header-btn';
         const bg = isHeader ? '#f0f0f0' : '#000000';
         const fg = isHeader ? '#000' : '#ffffff';
-        if (totalQty === 0) { if (badge) badge.remove(); }
-        else {
+
+        if (totalQty === 0) {
+          if (badge) badge.remove();
+        } else {
           if (!badge) {
             badge = document.createElement('span');
             badge.className = 'cart-badge';
@@ -1181,6 +1293,8 @@
       const empty = document.getElementById('cart-empty-state');
       const form = document.getElementById('checkout-form');
       const summary = document.getElementById('cart-summary');
+      const tariffsContainer = document.getElementById('tariffs-container');
+
       if (!wrap || !empty || !form || !summary) return;
 
       if (cart.length === 0) {
@@ -1188,11 +1302,13 @@
         empty.style.display = 'block';
         form.style.display = 'none';
         summary.style.display = 'none';
+        if (tariffsContainer) tariffsContainer.style.display = 'none';
         return;
       }
       empty.style.display = 'none';
       form.style.display = 'grid';
       summary.style.display = 'flex';
+      if (tariffsContainer) tariffsContainer.style.display = 'block';
 
       wrap.innerHTML = cart.map((item, idx) => `
         <div class="cart-item">
@@ -1236,6 +1352,7 @@
       const productsSum = cartTotal();
       const deliverySum = selectedTariff ? (selectedTariff.delivery_sum || 0) : 0;
       const total = productsSum + deliverySum;
+
       const p = document.getElementById('summary-products');
       const d = document.getElementById('summary-delivery');
       const t = document.getElementById('summary-total');
@@ -1251,7 +1368,10 @@
       document.getElementById('cart-page').classList.add('active');
       document.body.style.overflow = 'hidden';
       window.scrollTo(0, 0);
-      setTimeout(() => { if (!cdekWidget && recipientLocation.code) initCdekWidget(); }, 300);
+
+      setTimeout(() => {
+        initCdekWidget();
+      }, 300);
     }
 
     function closeCart() {
@@ -1288,29 +1408,51 @@
     }
 
     // ============================================================
-    // ЯНДЕКС ГЕОКОДЕР
+    // ЯНДЕКС ГЕОКОДЕР (ymaps.geocode — JS API)
     // ============================================================
     async function searchCity() {
       const cityInput = document.getElementById('f-city');
       const statusEl = document.getElementById('city-status');
       const query = (cityInput.value || '').trim();
 
-      if (!query) { statusEl.innerText = 'Введите название города'; statusEl.style.color = 'var(--color-error)'; return; }
-      if (typeof ymaps === 'undefined' || !ymaps.geocode) { statusEl.innerText = '⚠ Яндекс Карты ещё загружаются.'; statusEl.style.color = 'var(--color-error)'; return; }
+      if (!query) {
+        statusEl.innerText = 'Введите название города';
+        statusEl.style.color = 'var(--color-error)';
+        return;
+      }
 
-      statusEl.innerText = 'Поиск...'; statusEl.style.color = 'var(--color-muted)';
+      if (typeof ymaps === 'undefined' || !ymaps.geocode) {
+        statusEl.innerText = '⚠ Яндекс Карты ещё загружаются. Подождите 2-3 секунды.';
+        statusEl.style.color = 'var(--color-error)';
+        return;
+      }
+
+      statusEl.innerText = 'Поиск...';
+      statusEl.style.color = 'var(--color-muted)';
 
       try {
         const result = await ymaps.geocode(query, { kind: 'locality', results: 1, lang: 'ru_RU' });
+
         const geoObjects = result && result.geoObjects;
         const first = geoObjects && geoObjects.get && geoObjects.get(0);
-        if (!first) { statusEl.innerText = 'Город не найден.'; statusEl.style.color = 'var(--color-error)'; return; }
+
+        if (!first) {
+          statusEl.innerText = 'Город не найден. Проверьте название.';
+          statusEl.style.color = 'var(--color-error)';
+          return;
+        }
 
         const geometry = first.geometry;
         const coords = geometry && geometry.getCoordinates && geometry.getCoordinates();
-        if (!coords || !Array.isArray(coords) || coords.length < 2) { statusEl.innerText = 'Не удалось получить координаты.'; statusEl.style.color = 'var(--color-error)'; return; }
+        if (!coords || !Array.isArray(coords) || coords.length < 2) {
+          statusEl.innerText = 'Не удалось получить координаты города.';
+          statusEl.style.color = 'var(--color-error)';
+          return;
+        }
 
-        const lat = coords[0], lon = coords[1];
+        const lat = coords[0];
+        const lon = coords[1];
+
         let cityName = query;
         try {
           const props = first.properties && first.properties.getAll && first.properties.getAll();
@@ -1321,15 +1463,16 @@
               cityName = parts[parts.length - 1] || query;
             }
           }
-        } catch (e) { console.warn('Не удалось извлечь название города:', e); }
+        } catch (e) {
+          console.warn('Не удалось извлечь название города:', e);
+        }
 
-        const cdekRes = await fetch(`${WORKER_URL}/cdek?action=cities&name=${encodeURIComponent(cityName)}`);
-        const cdekData = await cdekRes.json();
-        if (!cdekData || !cdekData.code) { statusEl.innerText = `Город найден (${cityName}), но не доставляется СДЭК`; statusEl.style.color = 'var(--color-error)'; return; }
+        recipientLocation = { city: cityName, code: null, lat, lon };
 
-        recipientLocation = { city: cityName, code: cdekData.code, lat, lon };
-        statusEl.innerText = `✓ ${cityName} (код СДЭК: ${cdekData.code})`;
+        statusEl.innerText = `✓ ${cityName} — координаты получены`;
         statusEl.style.color = 'var(--color-success)';
+
+        // Пересоздаём виджет с новым городом
         restartCdekWidget();
       } catch (err) {
         console.error('Geocoder error:', err);
@@ -1341,10 +1484,12 @@
     const btnSearchCity = document.getElementById('btn-search-city');
     if (btnSearchCity) btnSearchCity.addEventListener('click', searchCity);
     const fCity = document.getElementById('f-city');
-    if (fCity) fCity.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); searchCity(); } });
+    if (fCity) fCity.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); searchCity(); }
+    });
 
     // ============================================================
-    // ЯНДЕКС ГЕОСАДЖЕСТ
+    // ЯНДЕКС ГЕОСАДЖЕСТ (ymaps.suggest — JS API)
     // ============================================================
     const addressInput = document.getElementById('f-address');
     const geosuggestDropdown = document.getElementById('geosuggest-dropdown');
@@ -1353,42 +1498,68 @@
       addressInput.addEventListener('input', function () {
         clearTimeout(geosuggestTimer);
         const query = (this.value || '').trim();
-        if (!query || query.length < 3) { if (geosuggestDropdown) geosuggestDropdown.classList.remove('show'); return; }
+
+        if (!query || query.length < 3) {
+          if (geosuggestDropdown) geosuggestDropdown.classList.remove('show');
+          return;
+        }
+
         geosuggestTimer = setTimeout(() => fetchGeosuggest(query), 300);
       });
+
       addressInput.addEventListener('focus', function () {
-        if (geosuggestDropdown && geosuggestDropdown.children && geosuggestDropdown.children.length > 0) geosuggestDropdown.classList.add('show');
+        if (geosuggestDropdown && geosuggestDropdown.children && geosuggestDropdown.children.length > 0) {
+          geosuggestDropdown.classList.add('show');
+        }
       });
     }
 
     document.addEventListener('click', function (e) {
-      if (geosuggestDropdown && !e.target.closest('.geosuggest-wrapper')) geosuggestDropdown.classList.remove('show');
+      if (geosuggestDropdown && !e.target.closest('.geosuggest-wrapper')) {
+        geosuggestDropdown.classList.remove('show');
+      }
     });
 
     async function fetchGeosuggest(query) {
-      if (typeof ymaps === 'undefined' || !ymaps.suggest) return;
+      if (typeof ymaps === 'undefined' || !ymaps.suggest) {
+        console.warn('ymaps.suggest недоступен');
+        return;
+      }
+
       try {
         const fullQuery = recipientLocation.city ? `${recipientLocation.city}, ${query}` : query;
+
         const results = await ymaps.suggest(fullQuery, { results: 5, types: 'biz,geo' });
+
         const items = Array.isArray(results) ? results : [];
         if (geosuggestDropdown) geosuggestDropdown.innerHTML = '';
-        if (items.length === 0) { if (geosuggestDropdown) geosuggestDropdown.classList.remove('show'); return; }
+
+        if (items.length === 0) {
+          if (geosuggestDropdown) geosuggestDropdown.classList.remove('show');
+          return;
+        }
 
         items.forEach(item => {
           if (!item) return;
+
           const div = document.createElement('div');
           div.className = 'geosuggest-item';
+
           const title = typeof item.title === 'string' ? item.title : '';
           const address = typeof item.address === 'string' ? item.address : '';
           const subtitle = typeof item.subtitle === 'string' ? item.subtitle : '';
+
           const displayText = address || title || subtitle || '';
           div.innerText = displayText;
+
           div.addEventListener('click', () => {
             if (addressInput) addressInput.value = displayText;
             if (geosuggestDropdown) geosuggestDropdown.classList.remove('show');
           });
+
           if (geosuggestDropdown) geosuggestDropdown.appendChild(div);
         });
+
         if (geosuggestDropdown) geosuggestDropdown.classList.add('show');
       } catch (err) {
         console.error('Geosuggest error:', err);
@@ -1397,40 +1568,158 @@
     }
 
     // ============================================================
-    // ВИДЖЕТ СДЭК — goods ВСЕГДА из справочника по productId
+    // ВИДЖЕТ СДЭК v4 (по образцу рабочего кода)
     // ============================================================
-    function initCdekWidget() {
-      if (!recipientLocation.code) {
-        const s = document.getElementById('cdek-status');
-        if (s) s.innerText = 'Сначала укажите город получателя';
-        return;
+    function getWidgetGoods() {
+      return cart.map(item => ({
+        name: item.name,
+        ware_key: item.productId,
+        amount: item.qty,
+        weight: item.dimensions.weight,
+        length: item.dimensions.length,
+        width: item.dimensions.width,
+        height: item.dimensions.height,
+      }));
+    }
+
+    function extractDataFromArgs(args) {
+      let pvz = null;
+      let tariff = null;
+      const checkObj = (obj) => {
+        if (!obj || typeof obj !== 'object') return;
+        if (obj.delivery_sum !== undefined && obj.tariff_code !== undefined) tariff = obj;
+        if (obj.city || obj.address || obj.address_full || obj.name) pvz = obj;
+        else if (obj.location && (obj.location.city || obj.location.address)) pvz = obj;
+      };
+      const flatArgs = Array.isArray(args) ? args.flat(2) : [args];
+      flatArgs.forEach(arg => checkObj(arg));
+      return { pvz, tariff };
+    }
+
+    function formatPvzAddress(pvz) {
+      if (!pvz) return '';
+      const city = pvz.city || (pvz.location && pvz.location.city) || '';
+      const address = pvz.address || pvz.address_full || (pvz.location && pvz.location.address) || pvz.name || '';
+      if (!city && !address) return '';
+      if (city && address) {
+        const cityLower = city.toLowerCase().replace('ё', 'е');
+        const addressLower = address.toLowerCase().replace('ё', 'е');
+        if (addressLower.includes(cityLower)) return address;
+        return `${city}, ${address}`;
       }
-      if (typeof window.CDEKWidget === 'undefined') {
-        const s = document.getElementById('cdek-status');
-        if (s) s.innerText = '⚠ Виджет СДЭК не загружен.';
+      return address || city;
+    }
+
+    function renderTariffsFromWidget(tariffsData) {
+      const container = document.getElementById('tariffs-list');
+      if (!container) return;
+      container.innerHTML = '';
+      availableTariffs = [];
+
+      const data = tariffsData[0];
+      if (!data) {
+        container.innerHTML = '<div class="cart-empty">Нет данных о тарифах</div>';
         return;
       }
 
-      const mapEl = document.getElementById('cdek-map');
-      if (!mapEl) return;
-      mapEl.innerHTML = '';
+      const categories = [
+        { key: 'office', title: '📦 До пункта выдачи (ПВЗ)' },
+        { key: 'door', title: '🚪 До двери' },
+        { key: 'pickup', title: '📦 До постамата' }
+      ];
 
-      // ГАБАРИТЫ БЕРЁМ ИЗ СПРАВОЧНИКА по productId,
-      // а НЕ из cart item — так они одинаковы для любого размера/цвета
-      const goods = cart.map(item => {
-        const dim = getDimensions(item.productId);
-        return {
-          name: item.name,
-          ware_key: item.productId,
-          amount: item.qty,
-          weight: dim.weight,
-          length: dim.length,
-          width: dim.width,
-          height: dim.height,
-        };
+      let hasAny = false;
+      categories.forEach(cat => {
+        if (data[cat.key] && Array.isArray(data[cat.key]) && data[cat.key].length > 0) {
+          hasAny = true;
+          const catDiv = document.createElement('div');
+          catDiv.className = 'tariff-category';
+          catDiv.innerHTML = `<h4>${cat.title}</h4>`;
+          const sortedTariffs = data[cat.key].slice().sort((a, b) => (a.delivery_sum || 0) - (b.delivery_sum || 0));
+          sortedTariffs.forEach(t => {
+            availableTariffs.push(t);
+            const price = t.delivery_sum ? formatPrice(t.delivery_sum) : 'По запросу';
+            const days = `${t.period_min || '?'}–${t.period_max || '?'} дн.`;
+            const card = document.createElement('div');
+            card.className = 'tariff-card';
+            card.dataset.tariffCode = t.tariff_code;
+            card.innerHTML = `
+              <div class="tariff-name">${t.tariff_name || 'Тариф ' + t.tariff_code}</div>
+              <div class="tariff-details">
+                <span class="tariff-days">${days}</span>
+                <span class="tariff-price">${price}</span>
+              </div>
+            `;
+            card.addEventListener('click', () => selectTariff(t.tariff_code));
+            catDiv.appendChild(card);
+          });
+          container.appendChild(catDiv);
+        }
       });
 
-      console.log('CDEK goods (из справочника):', goods);
+      if (selectedTariff && !availableTariffs.find(t => t.tariff_code === selectedTariff.tariff_code)) {
+        selectedTariff = null;
+      }
+      updateTariffSelection();
+      updateSummary();
+
+      if (!hasAny) {
+        container.innerHTML = '<div class="cart-empty">Нет доступных тарифов для выбранного города</div>';
+      }
+    }
+
+    function selectTariff(tariffCode) {
+      const tariff = availableTariffs.find(t => t.tariff_code === tariffCode);
+      if (!tariff) return;
+      selectedTariff = tariff;
+      updateTariffSelection();
+      updateSummary();
+
+      const display = document.getElementById('selected-tariff-display');
+      if (display) {
+        const tariffName = tariff.tariff_name || `Тариф ${tariff.tariff_code}`;
+        display.innerHTML =
+          `<strong style="color: var(--color-ink);">${tariffName}</strong><br>` +
+          `<span style="color: var(--color-muted); font-size: 13px;">Доставка: ${formatPrice(tariff.delivery_sum || 0)} · Срок: ${tariff.period_min || '?'}–${tariff.period_max || '?'} дн.</span>`;
+      }
+
+      setStatus(`Выбран тариф: ${tariff.tariff_name || tariff.tariff_code}`, 'success');
+    }
+
+    function updateTariffSelection() {
+      document.querySelectorAll('.tariff-card').forEach(card => {
+        const code = Number(card.dataset.tariffCode);
+        if (selectedTariff && selectedTariff.tariff_code === code) card.classList.add('selected');
+        else card.classList.remove('selected');
+      });
+    }
+
+    function initCdekWidget() {
+      const container = document.getElementById('cdek-map');
+      if (!container) return;
+
+      // Уничтожаем старый виджет
+      if (cdekWidget && typeof cdekWidget.destroy === 'function') {
+        try { cdekWidget.destroy(); } catch (e) {}
+      }
+      container.innerHTML = '';
+      widgetReady = false;
+
+      if (!cart.length) {
+        container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#777;font-size:16px;padding:20px;text-align:center;">Добавьте товар в корзину, чтобы увидеть карту и тарифы</div>';
+        return;
+      }
+
+      if (typeof window.CDEKWidget === 'undefined') {
+        container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#dc3545;font-size:16px;padding:20px;text-align:center;">⚠ Виджет СДЭК не загружен. Проверьте интернет.</div>';
+        return;
+      }
+
+      const statusEl = document.getElementById('cdek-status');
+      if (statusEl) { statusEl.innerText = 'Загрузка карты...'; statusEl.style.color = 'var(--color-muted)'; }
+
+      const goods = getWidgetGoods();
+      console.log('CDEK widget goods:', goods);
 
       try {
         cdekWidget = new window.CDEKWidget({
@@ -1442,81 +1731,103 @@
           goods: goods,
           lang: 'rus',
           currency: 'RUB',
-          tariffs: { office: [234, 136], door: [233, 137] },
-          hideDeliveryOptions: { office: false, door: false },
-          forceFilters: { have_cashless: null, have_cash: null, is_dressing_room: null, allowed_cod: null, type: null },
-          hideFilters: { have_cashless: false, have_cash: false, is_dressing_room: false, type: false },
           canChoose: true,
           sender: false,
           fixBounds: null,
           popup: false,
           debug: false,
           requirePostcode: false,
+          hideDeliveryOptions: { office: false, door: false },
+          forceFilters: { have_cashless: null, have_cash: null, is_dressing_room: null, allowed_cod: null, type: null },
+          hideFilters: { have_cashless: false, have_cash: false, is_dressing_room: false, type: false },
+          tariffs: { office: [234, 136], door: [233, 137] },
           onReady: function () {
-            const s = document.getElementById('cdek-status');
-            if (s) { s.innerText = '✓ Карта СДЭК загружена. Выберите ПВЗ.'; s.style.color = 'var(--color-success)'; }
+            widgetReady = true;
+            console.log('✓ CDEK Widget ready');
+            if (statusEl) { statusEl.innerText = '✓ Карта СДЭК загружена. Выберите ПВЗ.'; statusEl.style.color = 'var(--color-success)'; }
+          },
+          onError: function (error) {
+            console.error('CDEK Widget error:', error);
+            if (statusEl) { statusEl.innerText = 'Ошибка загрузки карты СДЭК'; statusEl.style.color = 'var(--color-error)'; }
           },
           onCalculate: function (data) {
-            console.log('CDEK onCalculate data:', data);
-            const all = [...(data?.office || []), ...(data?.door || []), ...(data?.pickup || [])];
-            console.log('CDEK total tariffs:', all.length);
+            console.log('CDEK onCalculate data:', JSON.stringify(data));
+            if (!data || !data[0]) {
+              const tariffsList = document.getElementById('tariffs-list');
+              if (tariffsList) tariffsList.innerHTML = '<div class="cart-empty">Ошибка получения тарифов</div>';
+              return;
+            }
+            renderTariffsFromWidget(data);
           },
           onChoose: function (...args) {
-            const flatArgs = Array.isArray(args) ? args.flat(2) : [args];
-            let foundTariff = null, foundOffice = null;
-            for (const arg of flatArgs) {
-              if (!arg || typeof arg !== 'object') continue;
-              if (arg.delivery_sum !== undefined && arg.tariff_code !== undefined) foundTariff = arg;
-              else if (arg.city || arg.address || arg.address_full || arg.name) foundOffice = arg;
+            console.log('CDEK onChoose args:', args);
+            const { pvz, tariff } = extractDataFromArgs(args);
+
+            if (pvz) {
+              selectedOffice = pvz;
+              const fullAddress = formatPvzAddress(pvz);
+              if (fullAddress && addressInput) {
+                addressInput.value = fullAddress;
+              }
+              if (statusEl) { statusEl.innerText = `✓ ПВЗ выбран: ${fullAddress}`; statusEl.style.color = 'var(--color-success)'; }
             }
-            if (foundOffice) {
-              selectedOffice = foundOffice;
-              const officeCity = foundOffice.city || recipientLocation.city;
-              const addressFull = foundOffice.address_full || foundOffice.address || foundOffice.name || '';
-              let formattedAddress = addressFull;
-              if (addressFull && !addressFull.toLowerCase().includes(officeCity.toLowerCase())) formattedAddress = `${officeCity}, ${addressFull}`;
-              const addrInput = document.getElementById('f-address');
-              if (addrInput) addrInput.value = formattedAddress;
-              const s = document.getElementById('cdek-status');
-              if (s) { s.innerText = `✓ ПВЗ выбран: ${formattedAddress}`; s.style.color = 'var(--color-success)'; }
-            }
-            if (foundTariff) {
-              selectedTariff = foundTariff;
-              const tariffName = foundTariff.tariff_name || `Тариф ${foundTariff.tariff_code}`;
+
+            if (tariff && tariff.tariff_code !== undefined) {
+              const matchedTariff = availableTariffs.find(t => t.tariff_code === tariff.tariff_code);
+              if (matchedTariff) {
+                selectedTariff = matchedTariff;
+                updateTariffSelection();
+                updateSummary();
+              } else {
+                selectedTariff = {
+                  tariff_code: tariff.tariff_code,
+                  tariff_name: tariff.tariff_name || 'Выбранный тариф',
+                  delivery_sum: tariff.delivery_sum
+                };
+                updateSummary();
+              }
+
               const display = document.getElementById('selected-tariff-display');
               if (display) {
+                const tariffName = selectedTariff.tariff_name || `Тариф ${selectedTariff.tariff_code}`;
                 display.innerHTML =
                   `<strong style="color: var(--color-ink);">${tariffName}</strong><br>` +
-                  `<span style="color: var(--color-muted); font-size: 13px;">Доставка: ${formatPrice(foundTariff.delivery_sum || 0)} · Срок: ${foundTariff.period_min || '?'}–${foundTariff.period_max || '?'} дн.</span>`;
+                  `<span style="color: var(--color-muted); font-size: 13px;">Доставка: ${formatPrice(selectedTariff.delivery_sum || 0)} · Срок: ${selectedTariff.period_min || '?'}–${selectedTariff.period_max || '?'} дн.</span>`;
               }
-              updateSummary();
             }
-          },
-          onError: function (err) {
-            console.error('CDEK Widget error:', err);
-            const s = document.getElementById('cdek-status');
-            if (s) { s.innerText = 'Ошибка загрузки карты СДЭК'; s.style.color = 'var(--color-error)'; }
           }
         });
+
+        // Таймаут на случай если onReady не сработает
+        setTimeout(() => {
+          if (!widgetReady && statusEl) {
+            statusEl.innerText = '⚠ Карта загружается дольше обычного...';
+            statusEl.style.color = 'var(--color-muted)';
+          }
+        }, 15000);
       } catch (err) {
         console.error('Ошибка инициализации виджета СДЭК:', err);
-        const s = document.getElementById('cdek-status');
-        if (s) { s.innerText = 'Ошибка инициализации: ' + err.message; s.style.color = 'var(--color-error)'; }
+        if (statusEl) { statusEl.innerText = 'Ошибка инициализации виджета: ' + err.message; statusEl.style.color = 'var(--color-error)'; }
       }
     }
 
     function restartCdekWidget() {
-      if (cdekWidget) { try { cdekWidget.destroy(); } catch {} cdekWidget = null; }
       selectedTariff = null;
       selectedOffice = null;
+      availableTariffs = [];
+
       const display = document.getElementById('selected-tariff-display');
-      if (display) display.innerHTML = 'Тариф не выбран — кликните по ПВЗ на карте';
+      if (display) display.innerHTML = 'Тариф не выбран — выберите из списка выше или кликните по ПВЗ на карте';
+
+      const tariffsList = document.getElementById('tariffs-list');
+      if (tariffsList) tariffsList.innerHTML = '<div class="cart-empty">Пересчёт тарифов...</div>';
+
       updateSummary();
       initCdekWidget();
     }
 
     // ============================================================
-    // ОФОРМЛЕНИЕ ЗАКАЗА — dimensions тоже из справочника
+    // ОФОРМЛЕНИЕ ЗАКАЗА (ЮKassa)
     // ============================================================
     function submitOrder(e) {
       e.preventDefault();
@@ -1533,11 +1844,15 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) { problems.push('Укажи корректный email'); email.classList.add('invalid'); }
       if (!isValidPhone(phoneInput.value)) { problems.push('Телефон: только существующий мобильный номер РФ'); phoneInput.classList.add('invalid'); }
       if (name.value.trim().split(/\s+/).length < 2) { problems.push('ФИО: введи фамилию и имя'); name.classList.add('invalid'); }
-      if (!recipientLocation.code) { problems.push('Укажите город доставки'); city.classList.add('invalid'); }
-      if (address.value.trim().length < 3) { problems.push('Выберите ПВЗ или введите адрес'); address.classList.add('invalid'); }
+      if (!recipientLocation.city || recipientLocation.city === SENDER_CITY) { problems.push('Укажите город доставки через кнопку "Найти"'); city.classList.add('invalid'); }
+      if (address.value.trim().length < 3) { problems.push('Выберите ПВЗ на карте или введите адрес'); address.classList.add('invalid'); }
       if (!selectedTariff) { problems.push('Выберите тариф доставки'); }
 
-      if (problems.length) { err.innerText = '— ' + problems.join(' · '); err.classList.add('show'); return false; }
+      if (problems.length) {
+        err.innerText = '— ' + problems.join(' · ');
+        err.classList.add('show');
+        return false;
+      }
 
       const returnBase = window.location.origin + window.location.pathname;
       const return_url = returnBase + '?payment=success';
@@ -1547,19 +1862,13 @@
         description: `Заказ DEVIANCE: ${cart.map(i => i.name + ' ×' + i.qty).join(', ')}`,
         return_url: return_url,
         metadata: {
-          items: cart.map(i => ({
-            name: i.name, size: i.size, color: COLOR_NAMES[i.color],
-            qty: i.qty, price: i.price,
-            // ГАБАРИТЫ ИЗ СПРАВОЧНИКА
-            dimensions: getDimensions(i.productId)
-          })),
+          items: cart.map(i => ({ name: i.name, size: i.size, color: COLOR_NAMES[i.color], qty: i.qty, price: i.price, dimensions: i.dimensions })),
           customer: {
             email: email.value.trim(),
             phone: phoneInput.value.trim(),
             name: name.value.trim(),
             telegram: document.getElementById('f-tg').value.trim() || null,
             city: recipientLocation.city,
-            cdek_city_code: recipientLocation.code,
             address: address.value.trim(),
             pvz: selectedOffice ? (selectedOffice.code || selectedOffice.name) : null,
             tariff: selectedTariff ? {
@@ -1577,17 +1886,25 @@
       btn.disabled = true;
       btn.innerText = 'Переход к оплате…';
 
-      try { sessionStorage.setItem('deviance_pending_order', JSON.stringify({ ...orderData, created_at: Date.now() })); } catch {}
+      try {
+        sessionStorage.setItem('deviance_pending_order', JSON.stringify({ ...orderData, created_at: Date.now() }));
+      } catch {}
 
       fetch(`${WORKER_URL}/create-payment`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(orderData),
       })
-      .then(r => { if (!r.ok) throw new Error('Worker ответил с ошибкой ' + r.status); return r.json(); })
+      .then(r => {
+        if (!r.ok) throw new Error('Worker ответил с ошибкой ' + r.status);
+        return r.json();
+      })
       .then(data => {
-        if (data && data.confirmation_url) window.location.href = data.confirmation_url;
-        else throw new Error((data && data.error) || 'Не удалось создать платёж');
+        if (data && data.confirmation_url) {
+          window.location.href = data.confirmation_url;
+        } else {
+          throw new Error((data && data.error) || 'Не удалось создать платёж');
+        }
       })
       .catch(e => {
         btn.disabled = false;
@@ -1606,6 +1923,7 @@
       try {
         const params = new URLSearchParams(window.location.search);
         const paymentStatus = params.get('payment');
+
         if (paymentStatus === 'success') {
           const banner = document.getElementById('payment-banner-success');
           if (banner) { banner.style.display = 'block'; setTimeout(() => { banner.style.display = 'none'; }, 8000); }
@@ -1618,7 +1936,9 @@
           if (banner) { banner.style.display = 'block'; setTimeout(() => { banner.style.display = 'none'; }, 6000); }
           window.history.replaceState({}, '', window.location.pathname);
         }
-      } catch (err) { console.error('Payment return handler error:', err); }
+      } catch (err) {
+        console.error('Payment return handler error:', err);
+      }
     })();
 
     // ============================================================
