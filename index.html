@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <!-- 1. JavaScript API Яндекс Карт (ДО виджета СДЭК — виджет переиспользует window.ymaps) -->
+  <!-- 1. JavaScript API Яндекс Карт (ДО виджета СДЭК) -->
   <script src="https://api-maps.yandex.ru/2.1/?apikey=972c2b0a-3090-439e-982f-4692ad4ab994&lang=ru_RU"></script>
 
   <!-- 2. Виджет СДЭК v4 -->
@@ -25,7 +25,6 @@
       --color-silver: #ecedef;
       --color-edge-subtle: rgba(217,237,254,0.145);
       --color-edge: rgba(214,235,253,0.19);
-      --color-gradient-top: #111111;
       --color-cream: #f9f4eb;
       --color-light-rule: rgba(1, 1, 1, 0.1);
       --color-light-faint: rgba(1, 1, 1, 0.05);
@@ -65,7 +64,6 @@
     }
 
     .label { font-family: var(--font-mono); font-weight: 500; font-size: 10px; line-height: 18px; text-transform: uppercase; letter-spacing: -0.02em; }
-    .silver-text { background-image: linear-gradient(to right bottom, #ffffff 30%, rgba(255,255,255,0.5)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 
     /* Header */
     .header {
@@ -1009,6 +1007,7 @@
     // ============================================================
     function renderProducts() {
       const grid = document.getElementById('product-grid');
+      if (!grid) return;
       grid.innerHTML = products.map(product => `
         <div class="product-card" id="card-${product.id}" onclick="openProduct('${product.id}')">
           <div class="product-image-container" data-product-id="${product.id}">
@@ -1020,7 +1019,8 @@
           <div class="product-price">${formatPrice(product.price)}</div>
         </div>
       `).join('');
-      document.getElementById('collection-count').innerText = products.length + ' товара';
+      const countEl = document.getElementById('collection-count');
+      if (countEl) countEl.innerText = products.length + ' товара';
       document.querySelectorAll('.product-image-container').forEach(container => addSwipeListener(container));
     }
 
@@ -1043,7 +1043,7 @@
       if (!card) return;
       const img = card.querySelector('.product-image');
       const product = products.find(p => p.id === cardId);
-      if (!img || !product) return;
+      if (!img || !product || !product.images || product.images.length === 0) return;
       let currentIndex = parseInt(img.dataset.index) || 0;
       currentIndex += direction;
       if (currentIndex < 0) currentIndex = product.images.length - 1;
@@ -1058,21 +1058,27 @@
       currentDetailImageIndex = 0;
       currentDetailColor = currentDetailProduct.colors[0];
 
-      document.getElementById('detail-product-name').innerText = currentDetailProduct.name;
-      document.getElementById('detail-price-current').innerText = formatPrice(currentDetailProduct.price);
-      document.getElementById('detail-price-old').innerText = currentDetailProduct.oldPrice ? formatPrice(currentDetailProduct.oldPrice) : '';
-      document.getElementById('detail-main-img').src = currentDetailProduct.images[0];
-      document.getElementById('detail-main-img').alt = currentDetailProduct.name;
-      document.getElementById('detail-composition').innerHTML = `<p>${currentDetailProduct.composition}</p><p style="margin-top: 12px;">${currentDetailProduct.description}</p>`;
-      document.getElementById('detail-care').innerHTML = `<p>${currentDetailProduct.care}</p>`;
+      const nameEl = document.getElementById('detail-product-name');
+      const priceEl = document.getElementById('detail-price-current');
+      const oldPriceEl = document.getElementById('detail-price-old');
+      const imgEl = document.getElementById('detail-main-img');
+      const compEl = document.getElementById('detail-composition');
+      const careEl = document.getElementById('detail-care');
+      const sizeEl = document.getElementById('size-dropdown');
+      const colorEl = document.getElementById('color-selector');
+      const thumbsEl = document.getElementById('product-thumbnails');
 
-      document.getElementById('size-dropdown').innerHTML = currentDetailProduct.sizes.map(s => `<option value="${s}">${s}</option>`).join('');
-
-      document.getElementById('color-selector').innerHTML = currentDetailProduct.colors.map((color, i) => `
+      if (nameEl) nameEl.innerText = currentDetailProduct.name;
+      if (priceEl) priceEl.innerText = formatPrice(currentDetailProduct.price);
+      if (oldPriceEl) oldPriceEl.innerText = currentDetailProduct.oldPrice ? formatPrice(currentDetailProduct.oldPrice) : '';
+      if (imgEl) { imgEl.src = currentDetailProduct.images[0]; imgEl.alt = currentDetailProduct.name; }
+      if (compEl) compEl.innerHTML = `<p>${currentDetailProduct.composition}</p><p style="margin-top: 12px;">${currentDetailProduct.description}</p>`;
+      if (careEl) careEl.innerHTML = `<p>${currentDetailProduct.care}</p>`;
+      if (sizeEl) sizeEl.innerHTML = currentDetailProduct.sizes.map(s => `<option value="${s}">${s}</option>`).join('');
+      if (colorEl) colorEl.innerHTML = currentDetailProduct.colors.map((color, i) => `
         <div class="color-option ${i === 0 ? 'active' : ''}" data-color="${color}" title="${COLOR_NAMES[color]}" onclick="selectColor(this)"></div>
       `).join('');
-
-      document.getElementById('product-thumbnails').innerHTML = currentDetailProduct.images.map((img, i) => `
+      if (thumbsEl) thumbsEl.innerHTML = currentDetailProduct.images.map((img, i) => `
         <div class="product-thumbnail ${i === 0 ? 'active' : ''}" onclick="selectThumbnail(${i})">
           <img src="${img}" alt="${currentDetailProduct.name} ${i + 1}">
         </div>
@@ -1082,8 +1088,7 @@
       document.body.style.overflow = 'hidden';
       window.scrollTo(0, 0);
 
-      const detailImg = document.getElementById('detail-main-img');
-      if (detailImg) addSwipeToDetail(detailImg);
+      if (imgEl) addSwipeToDetail(imgEl);
     }
 
     function selectColor(element) {
@@ -1093,8 +1098,12 @@
     }
 
     function selectThumbnail(index) {
+      if (!currentDetailProduct || !currentDetailProduct.images) return;
       currentDetailImageIndex = index;
-      document.getElementById('detail-main-img').src = currentDetailProduct.images[index];
+      const imgEl = document.getElementById('detail-main-img');
+      if (imgEl && currentDetailProduct.images[index]) {
+        imgEl.src = currentDetailProduct.images[index];
+      }
       document.querySelectorAll('.product-thumbnail').forEach((thumb, i) => {
         thumb.classList.toggle('active', i === index);
       });
@@ -1113,6 +1122,7 @@
     }
 
     function changeDetailImage(direction) {
+      if (!currentDetailProduct || !currentDetailProduct.images) return;
       currentDetailImageIndex += direction;
       if (currentDetailImageIndex < 0) currentDetailImageIndex = currentDetailProduct.images.length - 1;
       if (currentDetailImageIndex >= currentDetailProduct.images.length) currentDetailImageIndex = 0;
@@ -1135,6 +1145,7 @@
     // КОРЗИНА
     // ============================================================
     function updateCart() {
+      if (!currentDetailProduct) return;
       const size = document.getElementById('size-dropdown').value;
       const color = currentDetailColor;
       const key = `${currentDetailProduct.id}-${size}-${color}`;
@@ -1159,9 +1170,11 @@
       renderCart();
 
       const btn = document.querySelector('.add-to-cart-btn');
-      const originalText = btn.innerText;
-      btn.innerText = "Добавлено ✓";
-      setTimeout(() => { btn.innerText = originalText; }, 1000);
+      if (btn) {
+        const originalText = btn.innerText;
+        btn.innerText = "Добавлено ✓";
+        setTimeout(() => { btn.innerText = originalText; }, 1000);
+      }
     }
 
     function syncCartBadges() {
@@ -1195,6 +1208,8 @@
       const empty = document.getElementById('cart-empty-state');
       const form = document.getElementById('checkout-form');
       const summary = document.getElementById('cart-summary');
+
+      if (!wrap || !empty || !form || !summary) return;
 
       if (cart.length === 0) {
         wrap.innerHTML = '';
@@ -1230,6 +1245,7 @@
     }
 
     function changeQty(idx, delta) {
+      if (!cart[idx]) return;
       cart[idx].qty += delta;
       if (cart[idx].qty <= 0) cart.splice(idx, 1);
       syncCartBadges();
@@ -1249,9 +1265,12 @@
       const deliverySum = selectedTariff ? (selectedTariff.delivery_sum || 0) : 0;
       const total = productsSum + deliverySum;
 
-      document.getElementById('summary-products').innerText = formatPrice(productsSum);
-      document.getElementById('summary-delivery').innerText = selectedTariff ? formatPrice(deliverySum) : '—';
-      document.getElementById('summary-total').innerText = formatPrice(total);
+      const p = document.getElementById('summary-products');
+      const d = document.getElementById('summary-delivery');
+      const t = document.getElementById('summary-total');
+      if (p) p.innerText = formatPrice(productsSum);
+      if (d) d.innerText = selectedTariff ? formatPrice(deliverySum) : '—';
+      if (t) t.innerText = formatPrice(total);
     }
 
     function openCart() {
@@ -1278,25 +1297,27 @@
     // МАСКА ТЕЛЕФОНА
     // ============================================================
     const phoneInput = document.getElementById('f-phone');
-    phoneInput.addEventListener('input', function () {
-      let digits = this.value.replace(/\D/g, '');
-      if (digits.startsWith('8')) digits = '7' + digits.slice(1);
-      if (!digits.startsWith('7')) digits = '7' + digits;
-      digits = digits.slice(0, 11);
-      if (digits.length > 1 && digits[1] !== '9') digits = digits[0] + digits.slice(2);
-      let out = '+7';
-      if (digits.length > 1) out += ' (' + digits.slice(1, 4);
-      if (digits.length >= 4) out += ') ' + digits.slice(4, 7);
-      if (digits.length >= 7) out += '-' + digits.slice(7, 9);
-      if (digits.length >= 9) out += '-' + digits.slice(9, 11);
-      this.value = out;
-    });
-    phoneInput.addEventListener('keydown', function (e) {
-      if (e.key.length === 1 && !/[0-9+]/.test(e.key)) e.preventDefault();
-    });
+    if (phoneInput) {
+      phoneInput.addEventListener('input', function () {
+        let digits = (this.value || '').replace(/\D/g, '');
+        if (digits.startsWith('8')) digits = '7' + digits.slice(1);
+        if (!digits.startsWith('7')) digits = '7' + digits;
+        digits = digits.slice(0, 11);
+        if (digits.length > 1 && digits[1] !== '9') digits = digits[0] + digits.slice(2);
+        let out = '+7';
+        if (digits.length > 1) out += ' (' + digits.slice(1, 4);
+        if (digits.length >= 4) out += ') ' + digits.slice(4, 7);
+        if (digits.length >= 7) out += '-' + digits.slice(7, 9);
+        if (digits.length >= 9) out += '-' + digits.slice(9, 11);
+        this.value = out;
+      });
+      phoneInput.addEventListener('keydown', function (e) {
+        if (e.key.length === 1 && !/[0-9+]/.test(e.key)) e.preventDefault();
+      });
+    }
 
     function isValidPhone(v) {
-      const d = v.replace(/\D/g, '');
+      const d = (v || '').replace(/\D/g, '');
       return d.length === 11 && d.startsWith('7') && d[1] === '9';
     }
 
@@ -1360,7 +1381,7 @@
           console.warn('Не удалось извлечь название города:', e);
         }
 
-        const cdekRes = await fetch(`${WORKER_URL}/cdek/cities?name=${encodeURIComponent(cityName)}`);
+        const cdekRes = await fetch(`${WORKER_URL}/cdek?action=cities&name=${encodeURIComponent(cityName)}`);
         const cdekData = await cdekRes.json();
 
         if (!cdekData || !cdekData.code) {
@@ -1382,8 +1403,10 @@
       }
     }
 
-    document.getElementById('btn-search-city').addEventListener('click', searchCity);
-    document.getElementById('f-city').addEventListener('keydown', (e) => {
+    const btnSearchCity = document.getElementById('btn-search-city');
+    if (btnSearchCity) btnSearchCity.addEventListener('click', searchCity);
+    const fCity = document.getElementById('f-city');
+    if (fCity) fCity.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); searchCity(); }
     });
 
@@ -1396,26 +1419,28 @@
     const addressInput = document.getElementById('f-address');
     const geosuggestDropdown = document.getElementById('geosuggest-dropdown');
 
-    addressInput.addEventListener('input', function () {
-      clearTimeout(geosuggestTimer);
-      const query = (this.value || '').trim();
+    if (addressInput) {
+      addressInput.addEventListener('input', function () {
+        clearTimeout(geosuggestTimer);
+        const query = (this.value || '').trim();
 
-      if (query.length < 3) {
-        geosuggestDropdown.classList.remove('show');
-        return;
-      }
+        if (query.length < 3) {
+          geosuggestDropdown.classList.remove('show');
+          return;
+        }
 
-      geosuggestTimer = setTimeout(() => fetchGeosuggest(query), 300);
-    });
+        geosuggestTimer = setTimeout(() => fetchGeosuggest(query), 300);
+      });
 
-    addressInput.addEventListener('focus', function () {
-      if (geosuggestDropdown.children.length > 0) {
-        geosuggestDropdown.classList.add('show');
-      }
-    });
+      addressInput.addEventListener('focus', function () {
+        if (geosuggestDropdown && geosuggestDropdown.children && geosuggestDropdown.children.length > 0) {
+          geosuggestDropdown.classList.add('show');
+        }
+      });
+    }
 
     document.addEventListener('click', function (e) {
-      if (!e.target.closest('.geosuggest-wrapper')) {
+      if (geosuggestDropdown && !e.target.closest('.geosuggest-wrapper')) {
         geosuggestDropdown.classList.remove('show');
       }
     });
@@ -1595,8 +1620,8 @@
       const city = document.getElementById('f-city');
       const address = document.getElementById('f-address');
 
-      [email, name, city, address, phoneInput].forEach(f => f.classList.remove('invalid'));
-      err.classList.remove('show');
+      [email, name, city, address, phoneInput].forEach(f => { if (f) f.classList.remove('invalid'); });
+      if (err) err.classList.remove('show');
 
       let problems = [];
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) { problems.push('Укажи корректный email'); email.classList.add('invalid'); }
