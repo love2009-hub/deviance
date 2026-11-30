@@ -25,6 +25,7 @@
       --color-silver: #ecedef;
       --color-edge-subtle: rgba(217,237,254,0.145);
       --color-edge: rgba(214,235,253,0.19);
+      --color-gradient-top: #111111;
       --color-cream: #f9f4eb;
       --color-light-rule: rgba(1, 1, 1, 0.1);
       --color-light-faint: rgba(1, 1, 1, 0.05);
@@ -64,6 +65,7 @@
     }
 
     .label { font-family: var(--font-mono); font-weight: 500; font-size: 10px; line-height: 18px; text-transform: uppercase; letter-spacing: -0.02em; }
+    .silver-text { background-image: linear-gradient(to right bottom, #ffffff 30%, rgba(255,255,255,0.5)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 
     /* Header */
     .header {
@@ -967,16 +969,14 @@
     function cartTotal() { return cart.reduce((s, i) => s + i.price * i.qty, 0); }
 
     // ============================================================
-    // ОЖИДАНИЕ ГОТОВНОСТИ YMAPS
+    // ОЖИДАНИЕ YMAPS
     // ============================================================
     function waitForYmaps() {
       return new Promise((resolve, reject) => {
-        // Если ymaps уже готов — сразу резолвим
         if (typeof ymaps !== 'undefined' && ymaps.ready && ymaps.geocode) {
           ymaps.ready(() => resolve(ymaps));
           return;
         }
-        // Иначе ждём до 10 секунд
         const start = Date.now();
         const interval = setInterval(() => {
           if (typeof ymaps !== 'undefined' && ymaps.ready && ymaps.geocode) {
@@ -990,7 +990,6 @@
       });
     }
 
-    // Инициализируем ожидание сразу
     waitForYmaps()
       .then(() => {
         ymapsReady = true;
@@ -1034,17 +1033,18 @@
         isSwiping = false;
         const diff = startX - currentX;
         if (Math.abs(diff) > 50) {
-          const productId = element.dataset.productId;
-          changeImage(productId, diff > 0 ? 1 : -1);
+          changeImage(element.dataset.productId, diff > 0 ? 1 : -1);
         }
       });
     }
 
     function changeImage(cardId, direction) {
       const card = document.getElementById(`card-${cardId}`);
+      if (!card) return;
       const img = card.querySelector('.product-image');
       const product = products.find(p => p.id === cardId);
-      let currentIndex = parseInt(img.dataset.index);
+      if (!img || !product) return;
+      let currentIndex = parseInt(img.dataset.index) || 0;
       currentIndex += direction;
       if (currentIndex < 0) currentIndex = product.images.length - 1;
       if (currentIndex >= product.images.length) currentIndex = 0;
@@ -1054,6 +1054,7 @@
 
     function openProduct(id) {
       currentDetailProduct = products.find(p => p.id === id);
+      if (!currentDetailProduct) return;
       currentDetailImageIndex = 0;
       currentDetailColor = currentDetailProduct.colors[0];
 
@@ -1065,16 +1066,13 @@
       document.getElementById('detail-composition').innerHTML = `<p>${currentDetailProduct.composition}</p><p style="margin-top: 12px;">${currentDetailProduct.description}</p>`;
       document.getElementById('detail-care').innerHTML = `<p>${currentDetailProduct.care}</p>`;
 
-      const sizeDropdown = document.getElementById('size-dropdown');
-      sizeDropdown.innerHTML = currentDetailProduct.sizes.map(s => `<option value="${s}">${s}</option>`).join('');
+      document.getElementById('size-dropdown').innerHTML = currentDetailProduct.sizes.map(s => `<option value="${s}">${s}</option>`).join('');
 
-      const colorSelector = document.getElementById('color-selector');
-      colorSelector.innerHTML = currentDetailProduct.colors.map((color, i) => `
+      document.getElementById('color-selector').innerHTML = currentDetailProduct.colors.map((color, i) => `
         <div class="color-option ${i === 0 ? 'active' : ''}" data-color="${color}" title="${COLOR_NAMES[color]}" onclick="selectColor(this)"></div>
       `).join('');
 
-      const thumbnailsContainer = document.getElementById('product-thumbnails');
-      thumbnailsContainer.innerHTML = currentDetailProduct.images.map((img, i) => `
+      document.getElementById('product-thumbnails').innerHTML = currentDetailProduct.images.map((img, i) => `
         <div class="product-thumbnail ${i === 0 ? 'active' : ''}" onclick="selectThumbnail(${i})">
           <img src="${img}" alt="${currentDetailProduct.name} ${i + 1}">
         </div>
@@ -1150,8 +1148,7 @@
           productId: currentDetailProduct.id,
           name: currentDetailProduct.name,
           image: currentDetailProduct.images[0],
-          size,
-          color,
+          size, color,
           price: currentDetailProduct.price,
           dimensions: currentDetailProduct.dimensions,
           qty: 1
@@ -1170,37 +1167,27 @@
     function syncCartBadges() {
       const totalQty = cart.reduce((s, i) => s + i.qty, 0);
 
-      const headerBtn = document.getElementById('cart-header-btn');
-      if (headerBtn) {
-        let badge = headerBtn.querySelector('.cart-badge');
-        if (totalQty === 0) { if (badge) badge.remove(); }
-        else {
-          if (!badge) {
-            badge = document.createElement('span');
-            badge.className = 'cart-badge';
-            badge.style.cssText = 'position:absolute;top:-4px;right:-4px;background:#f0f0f0;color:#000;font-size:10px;font-family:JetBrains Mono,monospace;min-width:16px;height:16px;padding:0 3px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:600;';
-            headerBtn.style.position = 'relative';
-            headerBtn.appendChild(badge);
-          }
-          badge.innerText = totalQty;
-        }
-      }
+      ['cart-header-btn', 'cart-modal-btn'].forEach(btnId => {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        let badge = btn.querySelector('.cart-badge');
+        const isHeader = btnId === 'cart-header-btn';
+        const bg = isHeader ? '#f0f0f0' : '#000000';
+        const fg = isHeader ? '#000' : '#ffffff';
 
-      const modalBtn = document.getElementById('cart-modal-btn');
-      if (modalBtn) {
-        let badge = modalBtn.querySelector('.cart-badge');
-        if (totalQty === 0) { if (badge) badge.remove(); }
-        else {
+        if (totalQty === 0) {
+          if (badge) badge.remove();
+        } else {
           if (!badge) {
             badge = document.createElement('span');
             badge.className = 'cart-badge';
-            badge.style.cssText = 'position:absolute;top:-4px;right:-4px;background:#000000;color:#ffffff;font-size:10px;font-family:JetBrains Mono,monospace;min-width:16px;height:16px;padding:0 3px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:600;';
-            modalBtn.style.position = 'relative';
-            modalBtn.appendChild(badge);
+            badge.style.cssText = `position:absolute;top:-4px;right:-4px;background:${bg};color:${fg};font-size:10px;font-family:JetBrains Mono,monospace;min-width:16px;height:16px;padding:0 3px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:600;`;
+            btn.style.position = 'relative';
+            btn.appendChild(badge);
           }
           badge.innerText = totalQty;
         }
-      }
+      });
     }
 
     function renderCart() {
@@ -1225,9 +1212,7 @@
           <img class="cart-item-img" src="${item.image}" alt="${item.name}">
           <div class="cart-item-info">
             <h4>${item.name}</h4>
-            <div class="cart-item-meta">
-              Размер: ${item.size}<span class="dot">·</span>${COLOR_NAMES[item.color]}
-            </div>
+            <div class="cart-item-meta">Размер: ${item.size}<span class="dot">·</span>${COLOR_NAMES[item.color]}</div>
           </div>
           <div class="cart-item-right">
             <span class="cart-item-price">${formatPrice(item.price * item.qty)}</span>
@@ -1298,9 +1283,7 @@
       if (digits.startsWith('8')) digits = '7' + digits.slice(1);
       if (!digits.startsWith('7')) digits = '7' + digits;
       digits = digits.slice(0, 11);
-      if (digits.length > 1 && digits[1] !== '9') {
-        digits = digits[0] + digits.slice(2);
-      }
+      if (digits.length > 1 && digits[1] !== '9') digits = digits[0] + digits.slice(2);
       let out = '+7';
       if (digits.length > 1) out += ' (' + digits.slice(1, 4);
       if (digits.length >= 4) out += ') ' + digits.slice(4, 7);
@@ -1318,12 +1301,12 @@
     }
 
     // ============================================================
-    // ЯНДЕКС ГЕОКОДЕР (JS API — ymaps.geocode)
+    // ЯНДЕКС ГЕОКОДЕР (ymaps.geocode — JS API)
     // ============================================================
     async function searchCity() {
       const cityInput = document.getElementById('f-city');
       const statusEl = document.getElementById('city-status');
-      const query = cityInput.value.trim();
+      const query = (cityInput.value || '').trim();
 
       if (!query) {
         statusEl.innerText = 'Введите название города';
@@ -1331,9 +1314,8 @@
         return;
       }
 
-      // Проверяем, что ymaps загружен
       if (typeof ymaps === 'undefined' || !ymaps.geocode) {
-        statusEl.innerText = '⚠ Яндекс Карты ещё загружаются. Подождите 2-3 секунды и попробуйте снова.';
+        statusEl.innerText = '⚠ Яндекс Карты ещё загружаются. Подождите 2-3 секунды.';
         statusEl.style.color = 'var(--color-error)';
         return;
       }
@@ -1342,23 +1324,20 @@
       statusEl.style.color = 'var(--color-muted)';
 
       try {
-        // ymaps.geocode возвращает промис
-        const result = await ymaps.geocode(query, {
-          kind: 'locality',
-          results: 1,
-          lang: 'ru_RU'
-        });
+        const result = await ymaps.geocode(query, { kind: 'locality', results: 1, lang: 'ru_RU' });
 
-        // Безопасное извлечение первого объекта
-        const first = result.geoObjects && result.geoObjects.get(0);
+        const geoObjects = result && result.geoObjects;
+        const first = geoObjects && geoObjects.get && geoObjects.get(0);
+
         if (!first) {
           statusEl.innerText = 'Город не найден. Проверьте название.';
           statusEl.style.color = 'var(--color-error)';
           return;
         }
 
-        const coords = first.geometry && first.geometry.getCoordinates();
-        if (!coords || coords.length < 2) {
+        const geometry = first.geometry;
+        const coords = geometry && geometry.getCoordinates && geometry.getCoordinates();
+        if (!coords || !Array.isArray(coords) || coords.length < 2) {
           statusEl.innerText = 'Не удалось получить координаты города.';
           statusEl.style.color = 'var(--color-error)';
           return;
@@ -1367,22 +1346,20 @@
         const lat = coords[0];
         const lon = coords[1];
 
-        // Получаем название города из метаданных
         let cityName = query;
         try {
-          const meta = first.properties && first.properties.getAll();
-          if (meta && meta.name) {
-            cityName = meta.name;
-          } else if (meta && meta.description) {
-            // description обычно содержит "Россия, Москва" — берём последнюю часть
-            const parts = meta.description.split(',').map(s => s.trim());
-            cityName = parts[parts.length - 1] || query;
+          const props = first.properties && first.properties.getAll && first.properties.getAll();
+          if (props) {
+            if (props.name) cityName = props.name;
+            else if (props.description) {
+              const parts = props.description.split(',').map(s => s.trim());
+              cityName = parts[parts.length - 1] || query;
+            }
           }
         } catch (e) {
           console.warn('Не удалось извлечь название города:', e);
         }
 
-        // Получаем код города СДЭК через Worker
         const cdekRes = await fetch(`${WORKER_URL}/cdek/cities?name=${encodeURIComponent(cityName)}`);
         const cdekData = await cdekRes.json();
 
@@ -1392,16 +1369,11 @@
           return;
         }
 
-        recipientLocation = {
-          city: cityName,
-          code: cdekData.code,
-          lat, lon
-        };
+        recipientLocation = { city: cityName, code: cdekData.code, lat, lon };
 
         statusEl.innerText = `✓ ${cityName} (код СДЭК: ${cdekData.code})`;
         statusEl.style.color = 'var(--color-success)';
 
-        // Перезапускаем виджет СДЭК
         restartCdekWidget();
       } catch (err) {
         console.error('Geocoder error:', err);
@@ -1416,14 +1388,17 @@
     });
 
     // ============================================================
-    // ЯНДЕКС ГЕОСАДЖЕСТ (JS API — ymaps.suggest)
+    // ЯНДЕКС ГЕОСАДЖЕСТ (ymaps.suggest — JS API)
+    // ВАЖНО: ymaps.suggest возвращает массив объектов:
+    // { title: "строка", subtitle: "строка", address: "строка", tags: [...] }
+    // title — СТРОКА, не объект { text: "..." }!
     // ============================================================
     const addressInput = document.getElementById('f-address');
     const geosuggestDropdown = document.getElementById('geosuggest-dropdown');
 
     addressInput.addEventListener('input', function () {
       clearTimeout(geosuggestTimer);
-      const query = this.value.trim();
+      const query = (this.value || '').trim();
 
       if (query.length < 3) {
         geosuggestDropdown.classList.remove('show');
@@ -1446,20 +1421,15 @@
     });
 
     async function fetchGeosuggest(query) {
-      // Проверяем, что ymaps загружен
       if (typeof ymaps === 'undefined' || !ymaps.suggest) {
         console.warn('ymaps.suggest недоступен');
         return;
       }
 
       try {
-        // Добавляем город для контекста подсказок
         const fullQuery = recipientLocation.city ? `${recipientLocation.city}, ${query}` : query;
 
-        const results = await ymaps.suggest(fullQuery, {
-          results: 5,
-          types: 'biz,geo'
-        });
+        const results = await ymaps.suggest(fullQuery, { results: 5, types: 'biz,geo' });
 
         const items = Array.isArray(results) ? results : [];
         geosuggestDropdown.innerHTML = '';
@@ -1470,21 +1440,31 @@
         }
 
         items.forEach(item => {
+          if (!item) return;
+
           const div = document.createElement('div');
           div.className = 'geosuggest-item';
-          // title — основной текст, displayName — полное название
-          const text = (item && item.title) || (item && item.displayName) || (item && item.value) || '';
-          div.innerText = text;
+
+          // ВАЖНО: item.title — СТРОКА, не объект!
+          const title = typeof item.title === 'string' ? item.title : '';
+          const address = typeof item.address === 'string' ? item.address : '';
+          const subtitle = typeof item.subtitle === 'string' ? item.subtitle : '';
+
+          const displayText = address || title || subtitle || '';
+          div.innerText = displayText;
+
           div.addEventListener('click', () => {
-            addressInput.value = text;
+            addressInput.value = displayText;
             geosuggestDropdown.classList.remove('show');
           });
+
           geosuggestDropdown.appendChild(div);
         });
 
         geosuggestDropdown.classList.add('show');
       } catch (err) {
         console.error('Geosuggest error:', err);
+        geosuggestDropdown.classList.remove('show');
       }
     }
 
@@ -1493,13 +1473,14 @@
     // ============================================================
     function initCdekWidget() {
       if (!recipientLocation.code) {
-        document.getElementById('cdek-status').innerText = 'Сначала укажите город получателя';
+        const s = document.getElementById('cdek-status');
+        if (s) s.innerText = 'Сначала укажите город получателя';
         return;
       }
 
-      // Проверяем, что виджет СДЭК загружен
       if (typeof window.CDEKWidget === 'undefined') {
-        document.getElementById('cdek-status').innerText = '⚠ Виджет СДЭК не загружен. Проверьте интернет.';
+        const s = document.getElementById('cdek-status');
+        if (s) s.innerText = '⚠ Виджет СДЭК не загружен. Проверьте интернет.';
         return;
       }
 
@@ -1507,7 +1488,6 @@
       if (!mapEl) return;
       mapEl.innerHTML = '';
 
-      // Формируем goods из корзины (габариты скрыты от пользователя)
       const goods = cart.map(item => ({
         name: item.name,
         ware_key: item.productId,
@@ -1531,14 +1511,10 @@
           tariffs: { office: [234, 136], door: [233, 137] },
           hideDeliveryOptions: { office: false, door: false },
           onReady: function () {
-            const statusEl = document.getElementById('cdek-status');
-            if (statusEl) {
-              statusEl.innerText = '✓ Карта СДЭК загружена. Выберите ПВЗ.';
-              statusEl.style.color = 'var(--color-success)';
-            }
+            const s = document.getElementById('cdek-status');
+            if (s) { s.innerText = '✓ Карта СДЭК загружена. Выберите ПВЗ.'; s.style.color = 'var(--color-success)'; }
           },
           onChoose: function (...args) {
-            // СПЛЮЩИВАЕМ аргументы — виджет передаёт несколько уровней вложенности
             const flatArgs = Array.isArray(args) ? args.flat(2) : [args];
 
             let foundTariff = null;
@@ -1546,13 +1522,9 @@
 
             for (const arg of flatArgs) {
               if (!arg || typeof arg !== 'object') continue;
-
-              // Тариф: есть delivery_sum и tariff_code
               if (arg.delivery_sum !== undefined && arg.tariff_code !== undefined) {
                 foundTariff = arg;
-              }
-              // ПВЗ: есть city, address, address_full или name
-              else if (arg.city || arg.address || arg.address_full || arg.name) {
+              } else if (arg.city || arg.address || arg.address_full || arg.name) {
                 foundOffice = arg;
               }
             }
@@ -1563,20 +1535,15 @@
               const addressFull = foundOffice.address_full || foundOffice.address || foundOffice.name || '';
 
               let formattedAddress = addressFull;
-              if (addressFull.toLowerCase().includes(officeCity.toLowerCase())) {
-                formattedAddress = addressFull;
-              } else {
+              if (addressFull && !addressFull.toLowerCase().includes(officeCity.toLowerCase())) {
                 formattedAddress = `${officeCity}, ${addressFull}`;
               }
 
-              const addressInput = document.getElementById('f-address');
-              if (addressInput) addressInput.value = formattedAddress;
+              const addrInput = document.getElementById('f-address');
+              if (addrInput) addrInput.value = formattedAddress;
 
-              const statusEl = document.getElementById('cdek-status');
-              if (statusEl) {
-                statusEl.innerText = `✓ ПВЗ выбран: ${formattedAddress}`;
-                statusEl.style.color = 'var(--color-success)';
-              }
+              const s = document.getElementById('cdek-status');
+              if (s) { s.innerText = `✓ ПВЗ выбран: ${formattedAddress}`; s.style.color = 'var(--color-success)'; }
             }
 
             if (foundTariff) {
@@ -1593,20 +1560,14 @@
           },
           onError: function (err) {
             console.error('CDEK Widget error:', err);
-            const statusEl = document.getElementById('cdek-status');
-            if (statusEl) {
-              statusEl.innerText = 'Ошибка загрузки карты СДЭК';
-              statusEl.style.color = 'var(--color-error)';
-            }
+            const s = document.getElementById('cdek-status');
+            if (s) { s.innerText = 'Ошибка загрузки карты СДЭК'; s.style.color = 'var(--color-error)'; }
           }
         });
       } catch (err) {
         console.error('Ошибка инициализации виджета СДЭК:', err);
-        const statusEl = document.getElementById('cdek-status');
-        if (statusEl) {
-          statusEl.innerText = 'Ошибка инициализации виджета: ' + err.message;
-          statusEl.style.color = 'var(--color-error)';
-        }
+        const s = document.getElementById('cdek-status');
+        if (s) { s.innerText = 'Ошибка инициализации виджета: ' + err.message; s.style.color = 'var(--color-error)'; }
       }
     }
 
@@ -1659,11 +1620,7 @@
         description: `Заказ DEVIANCE: ${cart.map(i => i.name + ' ×' + i.qty).join(', ')}`,
         return_url: return_url,
         metadata: {
-          items: cart.map(i => ({
-            name: i.name, size: i.size, color: COLOR_NAMES[i.color],
-            qty: i.qty, price: i.price,
-            dimensions: i.dimensions
-          })),
+          items: cart.map(i => ({ name: i.name, size: i.size, color: COLOR_NAMES[i.color], qty: i.qty, price: i.price, dimensions: i.dimensions })),
           customer: {
             email: email.value.trim(),
             phone: phoneInput.value.trim(),
@@ -1689,10 +1646,7 @@
       btn.innerText = 'Переход к оплате…';
 
       try {
-        sessionStorage.setItem('deviance_pending_order', JSON.stringify({
-          ...orderData,
-          created_at: Date.now(),
-        }));
+        sessionStorage.setItem('deviance_pending_order', JSON.stringify({ ...orderData, created_at: Date.now() }));
       } catch {}
 
       fetch(`${WORKER_URL}/create-payment`, {
@@ -1731,21 +1685,14 @@
 
         if (paymentStatus === 'success') {
           const banner = document.getElementById('payment-banner-success');
-          if (banner) {
-            banner.style.display = 'block';
-            setTimeout(() => { banner.style.display = 'none'; }, 8000);
-          }
-
+          if (banner) { banner.style.display = 'block'; setTimeout(() => { banner.style.display = 'none'; }, 8000); }
           cart = [];
           syncCartBadges();
           try { sessionStorage.removeItem('deviance_pending_order'); } catch {}
           window.history.replaceState({}, '', window.location.pathname);
         } else if (paymentStatus === 'canceled') {
           const banner = document.getElementById('payment-banner-canceled');
-          if (banner) {
-            banner.style.display = 'block';
-            setTimeout(() => { banner.style.display = 'none'; }, 6000);
-          }
+          if (banner) { banner.style.display = 'block'; setTimeout(() => { banner.style.display = 'none'; }, 6000); }
           window.history.replaceState({}, '', window.location.pathname);
         }
       } catch (err) {
@@ -1756,25 +1703,18 @@
     // ============================================================
     // NAV HELPERS
     // ============================================================
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('active');
-      document.body.style.overflow = '';
-    }
-
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); document.body.style.overflow = ''; }
     function openPage(id) {
       document.querySelectorAll('.modal-page').forEach(p => p.classList.remove('active'));
       document.getElementById(id).classList.add('active');
       document.body.style.overflow = 'hidden';
       window.scrollTo(0, 0);
     }
-
     function scrollToSection(id) {
-      closeProductDetail();
-      closeCart();
+      closeProductDetail(); closeCart();
       document.querySelectorAll('.modal-page').forEach(p => p.classList.remove('active'));
       document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
     }
-
     function toggleMenu() {
       const menu = document.getElementById('mobile-menu');
       const btn = document.getElementById('hamburger-btn');
@@ -1782,7 +1722,6 @@
       btn.classList.toggle('active');
       document.body.style.overflow = menu.classList.contains('active') ? 'hidden' : '';
     }
-
     function closeMenuAndScroll(id) {
       const menu = document.getElementById('mobile-menu');
       const btn = document.getElementById('hamburger-btn');
@@ -1792,9 +1731,6 @@
       setTimeout(() => { document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }, 100);
     }
 
-    // ============================================================
-    // INIT
-    // ============================================================
     renderProducts();
   </script>
 </body>
