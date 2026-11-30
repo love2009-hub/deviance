@@ -783,15 +783,17 @@
             <div id="cdek-map"></div>
           </div>
           <span class="field-hint" id="cdek-status">Карта загрузится после указания города</span>
-          <span class="field-hint" style="margin-top:6px; color:var(--color-muted); opacity:0.7;">
-            Если карта не работает — перезагрузите страницу или используйте VPN
-          </span>
+          <!-- Подсказка про VPN — более приметная, но не навязчивая -->
+          <div style="margin-top:10px; padding:10px 14px; background:rgba(171,175,180,0.08); border:1px solid rgba(171,175,180,0.2); border-radius:4px; font-size:11px; color:var(--color-link); display:flex; align-items:center; gap:8px; font-family:var(--font-mono);">
+            <span style="opacity:0.7; font-size:14px;">ⓘ</span>
+            <span>Если карта не работает — перезагрузите страницу или используйте VPN</span>
+          </div>
         </div>
 
-        <!-- Скрытый контейнер тарифов (работает в фоне) -->
+        <!-- Скрытый контейнер тарифов (работает в фоне, но не виден) -->
         <div class="tariffs-container" id="tariffs-container" style="display:none !important;">
           <h3 style="display:none;">Доступные тарифы СДЭК</h3>
-          <div id="tariffs-list"></div>
+          <div id="tariffs-list" style="display:none !important;"></div>
         </div>
 
         <div class="field full">
@@ -1308,7 +1310,7 @@
       empty.style.display = 'none';
       form.style.display = 'grid';
       summary.style.display = 'flex';
-      if (tariffsContainer) tariffsContainer.style.display = 'block';
+      if (tariffsContainer) tariffsContainer.style.display = 'none'; // Скрыт всегда
 
       wrap.innerHTML = cart.map((item, idx) => `
         <div class="cart-item">
@@ -1610,68 +1612,29 @@
     }
 
     function renderTariffsFromWidget(tariffsData) {
-      const container = document.getElementById('tariffs-list');
-      if (!container) return;
-      container.innerHTML = '';
-      availableTariffs = [];
-
+      // Функция работает в фоне, но не рендерит видимые элементы
       const data = tariffsData[0];
-      if (!data) {
-        container.innerHTML = '<div class="cart-empty">Нет данных о тарифах</div>';
-        return;
-      }
+      if (!data) return;
 
-      const categories = [
-        { key: 'office', title: '📦 До пункта выдачи (ПВЗ)' },
-        { key: 'door', title: '🚪 До двери' },
-        { key: 'pickup', title: '📦 До постамата' }
-      ];
-
-      let hasAny = false;
+      availableTariffs = [];
+      const categories = ['office', 'door', 'pickup'];
+      
       categories.forEach(cat => {
-        if (data[cat.key] && Array.isArray(data[cat.key]) && data[cat.key].length > 0) {
-          hasAny = true;
-          const catDiv = document.createElement('div');
-          catDiv.className = 'tariff-category';
-          catDiv.innerHTML = `<h4>${cat.title}</h4>`;
-          const sortedTariffs = data[cat.key].slice().sort((a, b) => (a.delivery_sum || 0) - (b.delivery_sum || 0));
-          sortedTariffs.forEach(t => {
-            availableTariffs.push(t);
-            const price = t.delivery_sum ? formatPrice(t.delivery_sum) : 'По запросу';
-            const days = `${t.period_min || '?'}–${t.period_max || '?'} дн.`;
-            const card = document.createElement('div');
-            card.className = 'tariff-card';
-            card.dataset.tariffCode = t.tariff_code;
-            card.innerHTML = `
-              <div class="tariff-name">${t.tariff_name || 'Тариф ' + t.tariff_code}</div>
-              <div class="tariff-details">
-                <span class="tariff-days">${days}</span>
-                <span class="tariff-price">${price}</span>
-              </div>
-            `;
-            card.addEventListener('click', () => selectTariff(t.tariff_code));
-            catDiv.appendChild(card);
-          });
-          container.appendChild(catDiv);
+        if (data[cat] && Array.isArray(data[cat])) {
+          data[cat].forEach(t => availableTariffs.push(t));
         }
       });
 
       if (selectedTariff && !availableTariffs.find(t => t.tariff_code === selectedTariff.tariff_code)) {
         selectedTariff = null;
       }
-      updateTariffSelection();
       updateSummary();
-
-      if (!hasAny) {
-        container.innerHTML = '<div class="cart-empty">Нет доступных тарифов для выбранного города</div>';
-      }
     }
 
     function selectTariff(tariffCode) {
       const tariff = availableTariffs.find(t => t.tariff_code === tariffCode);
       if (!tariff) return;
       selectedTariff = tariff;
-      updateTariffSelection();
       updateSummary();
 
       const display = document.getElementById('selected-tariff-display');
@@ -1686,11 +1649,7 @@
     }
 
     function updateTariffSelection() {
-      document.querySelectorAll('.tariff-card').forEach(card => {
-        const code = Number(card.dataset.tariffCode);
-        if (selectedTariff && selectedTariff.tariff_code === code) card.classList.add('selected');
-        else card.classList.remove('selected');
-      });
+      // Не используется, так как плашка скрыта
     }
 
     function initCdekWidget() {
@@ -1747,8 +1706,8 @@
           onCalculate: function (data) {
             console.log('CDEK onCalculate data:', JSON.stringify(data));
             if (!data || !data[0]) {
-              const tariffsList = document.getElementById('tariffs-list');
-              if (tariffsList) tariffsList.innerHTML = '<div class="cart-empty">Ошибка получения тарифов</div>';
+              // Не показываем ошибку, просто логируем
+              console.warn('CDEK: нет данных о тарифах');
               return;
             }
             renderTariffsFromWidget(data);
@@ -1770,7 +1729,6 @@
               const matchedTariff = availableTariffs.find(t => t.tariff_code === tariff.tariff_code);
               if (matchedTariff) {
                 selectedTariff = matchedTariff;
-                updateTariffSelection();
                 updateSummary();
               } else {
                 selectedTariff = {
@@ -1820,9 +1778,7 @@
       const display = document.getElementById('selected-tariff-display');
       if (display) display.innerHTML = 'Тариф не выбран — выберите из списка выше или кликните по ПВЗ на карте';
 
-      const tariffsList = document.getElementById('tariffs-list');
-      if (tariffsList) tariffsList.innerHTML = '<div class="cart-empty">Пересчёт тарифов...</div>';
-
+      // Не пишем "Пересчёт тарифов..." в скрытый элемент
       updateSummary();
       initCdekWidget();
     }
