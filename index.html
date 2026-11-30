@@ -888,9 +888,9 @@
         sizes: ["2XS", "XS", "S", "M", "L", "XL", "2XL"],
         colors: ["black", "white"],
         dimensions: { width: 30, height: 40, length: 5, weight: 300 },
-        description: "Оверсайз-футболка из кулирки: мягкая, дышащая ткань с добавлением лайкры, поэтому изделие не растягивается и держит форму после стирок. Свободный крой и спущенное плечо дают ту самую посадку, что на фото.",
-        composition: "Кулирка: 92% хлопок, 8% лайкра. Плотность 210 г/м². Свободный оверсайз-крой.",
-        care: "Стирка при 30°C в деликатном режиме, вывернув наизнанку. Не отбеливать. Гладить при низкой температуре."
+        description: "Оверсайз-футболка из кулирки: мягкая, дышащая ткань с добавлением лайкры. Свободный крой и спущенное плечо.",
+        composition: "Кулирка: 92% хлопок, 8% лайкра. Плотность 210 г/м².",
+        care: "Стирка при 30°C. Не отбеливать. Гладить при низкой температуре."
       },
       {
         id: 'deviant',
@@ -904,9 +904,9 @@
         sizes: ["46", "48", "50", "52"],
         colors: ["black", "white"],
         dimensions: { width: 40, height: 50, length: 10, weight: 800 },
-        description: "Кропнутое худи из плотного футера — тёплое, тяжёлое, держит форму и не обвисает. На спине не просто принт, а объёмная аппликация с вышивкой: фирменный логотип DEVIANCE.",
-        composition: "Футер 3-нитка диагональ, плотность 480 г/м². Аппликация с вышивкой на спине.",
-        care: "Стирка при 30°C в деликатном режиме, вывернув наизнанку, чтобы беречь вышивку. Не отбеливать, не сушить в барабане."
+        description: "Кропнутое худи из плотного футера. На спине объёмная аппликация с вышивкой DEVIANCE.",
+        composition: "Футер 3-нитка диагональ, плотность 480 г/м².",
+        care: "Стирка при 30°C деликатная. Не отбеливать, не сушить в барабане."
       },
       {
         id: 'risky',
@@ -921,9 +921,9 @@
         sizes: ["S", "M", "L", "XL"],
         colors: ["black", "blue"],
         dimensions: { width: 35, height: 45, length: 8, weight: 700 },
-        description: "Классический деним с посадкой baggy: свободный крой через всю ногу и чуть заниженная линия талии. Прочная джинсовая ткань, которая со временем садится по фигуре и приобретает индивидуальную посадку.",
-        composition: "Деним из хлопка с добавлением эластана. Свободная посадка baggy.",
-        care: "Стирка при 30°C вывернув наизнанку. Не отбеливать. Сушить в расправленном виде, гладить при средней температуре."
+        description: "Классический деним с посадкой baggy: свободный крой через всю ногу.",
+        composition: "Деним: хлопок с эластаном. Посадка baggy.",
+        care: "Стирка при 30°C. Не отбеливать. Сушить в расправленном виде."
       },
       {
         id: 'chaos',
@@ -937,9 +937,9 @@
         sizes: ["46", "48", "50", "52"],
         colors: ["black", "white"],
         dimensions: { width: 30, height: 40, length: 5, weight: 400 },
-        description: "Лонгслив из футера 2-нитка — плотнее обычной кулирки, держит форму и приятен к телу. Универсальный базовый слой для многослойных образов DEVIANCE.",
+        description: "Лонгслив из футера 2-нитка — плотнее кулирки, держит форму.",
         composition: "Футер 2-нитка. Прямой крой.",
-        care: "Стирка при 30°C. Не отбеливать. Гладить при низкой температуре с изнаночной стороны."
+        care: "Стирка при 30°C. Не отбеливать. Гладить с изнанки."
       }
     ];
 
@@ -1412,9 +1412,6 @@
 
     // ============================================================
     // ЯНДЕКС ГЕОСАДЖЕСТ (ymaps.suggest — JS API)
-    // ВАЖНО: ymaps.suggest возвращает массив объектов:
-    // { title: "строка", subtitle: "строка", address: "строка", tags: [...] }
-    // title — СТРОКА, не объект { text: "..." }!
     // ============================================================
     const addressInput = document.getElementById('f-address');
     const geosuggestDropdown = document.getElementById('geosuggest-dropdown');
@@ -1470,7 +1467,6 @@
           const div = document.createElement('div');
           div.className = 'geosuggest-item';
 
-          // ВАЖНО: item.title — СТРОКА, не объект!
           const title = typeof item.title === 'string' ? item.title : '';
           const address = typeof item.address === 'string' ? item.address : '';
           const subtitle = typeof item.subtitle === 'string' ? item.subtitle : '';
@@ -1494,8 +1490,7 @@
     }
 
     // ============================================================
-    // ВИДЖЕТ СДЭК v4
-    // ВАЖНО: tariffs НЕ указываем — пусть виджет покажет ВСЕ доступные тарифы
+    // ВИДЖЕТ СДЭК v4 — ПОЛНЫЙ КОНФИГ С ТАРИФАМИ
     // ============================================================
     function initCdekWidget() {
       if (!recipientLocation.code) {
@@ -1514,6 +1509,7 @@
       if (!mapEl) return;
       mapEl.innerHTML = '';
 
+      // Габариты товаров из корзины (скрыты от пользователя)
       const goods = cart.map(item => ({
         name: item.name,
         ware_key: item.productId,
@@ -1524,7 +1520,7 @@
         height: item.dimensions.height,
       }));
 
-      console.log('Initializing CDEK widget with:', {
+      console.log('Initializing CDEK widget with full config:', {
         from: SENDER_CITY,
         defaultLocation: recipientLocation.city,
         goods: goods,
@@ -1533,23 +1529,85 @@
 
       try {
         cdekWidget = new window.CDEKWidget({
+          // Город отправления (жёстко Чебоксары)
           from: SENDER_CITY,
+
+          // Контейнер карты
           root: 'cdek-map',
+
+          // API ключ Яндекс Карт
           apiKey: YANDEX_API_KEY,
+
+          // Путь к Worker (прокси для СДЭК API)
           servicePath: `${WORKER_URL}/cdek`,
+
+          // Город получателя по умолчанию
           defaultLocation: recipientLocation.city,
+
+          // Габариты товаров из корзины
           goods: goods,
+
+          // Язык и валюта
           lang: 'rus',
           currency: 'RUB',
-          // tariffs НЕ указываем — виджет покажет все доступные
-          hideDeliveryOptions: { office: false, door: false },
+
+          // Фильтрация тарифов по типам доставки
+          tariffs: {
+            office: [234, 136],  // До ПВЗ: Посылочный оптимальный, Посылочный экспресс
+            door: [233, 137],    // До двери: Посылочный оптимальный, Посылочный экспресс
+          },
+
+          // Показывать оба типа доставки
+          hideDeliveryOptions: {
+            office: false,
+            door: false,
+          },
+
+          // Фильтры ПВЗ (все выключены — показывать все)
+          forceFilters: {
+            have_cashless: null,
+            have_cash: null,
+            is_dressing_room: null,
+            allowed_cod: null,
+            type: null,
+          },
+
+          hideFilters: {
+            have_cashless: false,
+            have_cash: false,
+            is_dressing_room: false,
+            type: false,
+          },
+
+          // Разрешить выбор ПВЗ
+          canChoose: true,
+
+          // Не показывать отправителя на карте
+          sender: false,
+
+          // Не фиксировать границы карты
+          fixBounds: null,
+
+          // Не открывать попап автоматически
+          popup: false,
+
+          // Режим отладки (выключен)
+          debug: false,
+
+          // Не требовать почтовый индекс
+          requirePostcode: false,
+
+          // Коллбэки
           onReady: function () {
             console.log('✓ CDEK Widget ready');
             const s = document.getElementById('cdek-status');
-            if (s) { s.innerText = '✓ Карта СДЭК загружена. Выберите ПВЗ.'; s.style.color = 'var(--color-success)'; }
+            if (s) {
+              s.innerText = '✓ Карта СДЭК загружена. Выберите ПВЗ.';
+              s.style.color = 'var(--color-success)';
+            }
           },
+
           onCalculate: function (data) {
-            // Вызывается когда виджет получает тарифы от Worker
             console.log('CDEK onCalculate data:', data);
             const allTariffs = [
               ...(data && data.office ? data.office : []),
@@ -1558,9 +1616,10 @@
             ];
             console.log('CDEK total tariffs received:', allTariffs.length, allTariffs);
             if (allTariffs.length === 0) {
-              console.warn('⚠ Тарифы не пришли. Проверьте: 1) Worker логи, 2) fromCode/toCode, 3) packages');
+              console.warn('⚠ Тарифы не пришли. Проверьте Worker логи.');
             }
           },
+
           onChoose: function (...args) {
             console.log('CDEK onChoose args:', args);
             const flatArgs = Array.isArray(args) ? args.flat(2) : [args];
@@ -1591,7 +1650,10 @@
               if (addrInput) addrInput.value = formattedAddress;
 
               const s = document.getElementById('cdek-status');
-              if (s) { s.innerText = `✓ ПВЗ выбран: ${formattedAddress}`; s.style.color = 'var(--color-success)'; }
+              if (s) {
+                s.innerText = `✓ ПВЗ выбран: ${formattedAddress}`;
+                s.style.color = 'var(--color-success)';
+              }
             }
 
             if (foundTariff) {
@@ -1608,16 +1670,23 @@
               console.warn('CDEK onChoose: tariff not found in args', flatArgs);
             }
           },
+
           onError: function (err) {
             console.error('CDEK Widget error:', err);
             const s = document.getElementById('cdek-status');
-            if (s) { s.innerText = 'Ошибка загрузки карты СДЭК'; s.style.color = 'var(--color-error)'; }
+            if (s) {
+              s.innerText = 'Ошибка загрузки карты СДЭК';
+              s.style.color = 'var(--color-error)';
+            }
           }
         });
       } catch (err) {
         console.error('Ошибка инициализации виджета СДЭК:', err);
         const s = document.getElementById('cdek-status');
-        if (s) { s.innerText = 'Ошибка инициализации виджета: ' + err.message; s.style.color = 'var(--color-error)'; }
+        if (s) {
+          s.innerText = 'Ошибка инициализации виджета: ' + err.message;
+          s.style.color = 'var(--color-error)';
+        }
       }
     }
 
