@@ -17,6 +17,7 @@
   <style>
     :root {
       --color-canvas: #1a1c1c;
+      --color-black: #000000;
       --color-ink: #f0f0f0;
       --color-muted: #a1a4a5;
       --color-link: #abafb4;
@@ -1579,23 +1580,6 @@
       updateSummary();
     }
 
-    function selectTariff(tariffCode) {
-      const tariff = availableTariffs.find(t => t.tariff_code === tariffCode);
-      if (!tariff) return;
-      selectedTariff = tariff;
-      updateSummary();
-
-      const display = document.getElementById('selected-tariff-display');
-      if (display) {
-        const tariffName = tariff.tariff_name || `Тариф ${tariff.tariff_code}`;
-        display.innerHTML =
-          `<strong style="color: var(--color-ink);">${tariffName}</strong><br>` +
-          `<span style="color: var(--color-muted); font-size: 13px;">Доставка: ${formatPrice(tariff.delivery_sum || 0)} · Срок: ${tariff.period_min || '?'}–${tariff.period_max || '?'} дн.</span>`;
-      }
-
-      setStatus(`Выбран тариф: ${tariff.tariff_name || tariff.tariff_code}`, 'success');
-    }
-
     function initCdekWidget() {
       const container = document.getElementById('cdek-map');
       if (!container) return;
@@ -1768,11 +1752,27 @@
         return false;
       }
 
+      // КРИТИЧНО: гарантируем числовой amount
+      const productsSum = cartTotal();
+      const deliverySum = selectedTariff ? Number(selectedTariff.delivery_sum || 0) : 0;
+      const totalAmount = Number(productsSum) + Number(deliverySum);
+
+      console.log('=== SUBMIT ORDER DEBUG ===');
+      console.log('productsSum:', productsSum, typeof productsSum);
+      console.log('deliverySum:', deliverySum, typeof deliverySum);
+      console.log('totalAmount:', totalAmount, typeof totalAmount);
+
+      if (totalAmount <= 0 || isNaN(totalAmount)) {
+        err.innerText = '— Сумма заказа некорректна. Проверьте корзину.';
+        err.classList.add('show');
+        return false;
+      }
+
       const returnBase = window.location.origin + window.location.pathname;
       const return_url = returnBase + '?payment=success';
 
       const orderData = {
-        amount: Number(cartTotal() + (selectedTariff ? (selectedTariff.delivery_sum || 0) : 0)),
+        amount: totalAmount,  // ГАРАНТИРОВАННО ЧИСЛО
         description: `Заказ DEVIANCE: ${cart.map(i => i.name + ' ×' + i.qty).join(', ')}`,
         return_url: return_url,
         metadata: {
@@ -1788,7 +1788,7 @@
             tariff: selectedTariff ? {
               code: selectedTariff.tariff_code,
               name: selectedTariff.tariff_name,
-              delivery_sum: selectedTariff.delivery_sum,
+              delivery_sum: Number(selectedTariff.delivery_sum || 0),
               period_min: selectedTariff.period_min,
               period_max: selectedTariff.period_max,
             } : null,
@@ -1796,7 +1796,7 @@
         },
       };
 
-      console.log('YooKassa orderData:', orderData);
+      console.log('orderData to send:', JSON.stringify(orderData));
 
       const btn = document.getElementById('pay-btn');
       btn.disabled = true;
@@ -1812,10 +1812,14 @@
         body: JSON.stringify(orderData),
       })
       .then(r => {
-        if (!r.ok) throw new Error('Worker ответил с ошибкой ' + r.status);
-        return r.json();
+        console.log('Worker response status:', r.status);
+        return r.json().then(data => ({ status: r.status, data }));
       })
-      .then(data => {
+      .then(({ status, data }) => {
+        console.log('Worker response data:', data);
+        if (status !== 200) {
+          throw new Error(`Worker ${status}: ${data.error || 'unknown error'}`);
+        }
         if (data && data.confirmation_url) {
           window.location.href = data.confirmation_url;
         } else {
@@ -1823,6 +1827,7 @@
         }
       })
       .catch(e => {
+        console.error('Payment error:', e);
         btn.disabled = false;
         btn.innerText = 'Оплатить';
         err.innerText = '— ' + (e.message || 'Ошибка соединения');
