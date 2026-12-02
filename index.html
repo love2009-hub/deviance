@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <!-- Яндекс Карты JS API (для геокодера и геосаджеста) -->
+  <!-- Яндекс Карты JS API -->
   <script src="https://api-maps.yandex.ru/2.1/?apikey=972c2b0a-3090-439e-982f-4692ad4ab994&lang=ru_RU"></script>
   <!-- Виджет СДЭК v4 -->
   <script src="https://cdn.jsdelivr.net/npm/@cdek-it/widget@4" charset="utf-8"></script>
@@ -17,14 +17,12 @@
   <style>
     :root {
       --color-canvas: #1a1c1c;
-      --color-black: #000000;
       --color-ink: #f0f0f0;
       --color-muted: #a1a4a5;
       --color-link: #abafb4;
       --color-silver: #ecedef;
       --color-edge-subtle: rgba(217,237,254,0.145);
       --color-edge: rgba(214,235,253,0.19);
-      --color-gradient-top: #111111;
       --color-cream: #f9f4eb;
       --color-light-rule: rgba(1, 1, 1, 0.1);
       --color-light-faint: rgba(1, 1, 1, 0.05);
@@ -369,7 +367,6 @@
     }
     #cdek-map { width: 100%; height: 55vh; min-height: 400px; }
 
-    /* Тарифы СДЭК — скрыты, работают в фоне */
     .tariffs-container {
       grid-column: 1 / -1;
       padding: var(--spacing-md);
@@ -582,7 +579,7 @@
       <div class="footer-links">
         <button class="footer-btn" onclick="scrollToSection('collection')">Каталог</button>
         <button class="footer-btn" onclick="openPage('offer-page')">Оферта</button>
-        <button class="footer-btn" onclick="openPage('privacy-page')">Политика конфиденциальности</span>
+        <button class="footer-btn" onclick="openPage('privacy-page')">Политика конфиденциальности</button>
       </div>
     </div>
   </footer>
@@ -1249,6 +1246,7 @@
       const empty = document.getElementById('cart-empty-state');
       const form = document.getElementById('checkout-form');
       const summary = document.getElementById('cart-summary');
+      const tariffsContainer = document.getElementById('tariffs-container');
 
       if (!wrap || !empty || !form || !summary) return;
 
@@ -1257,11 +1255,13 @@
         empty.style.display = 'block';
         form.style.display = 'none';
         summary.style.display = 'none';
+        if (tariffsContainer) tariffsContainer.style.display = 'none';
         return;
       }
       empty.style.display = 'none';
       form.style.display = 'grid';
       summary.style.display = 'flex';
+      if (tariffsContainer) tariffsContainer.style.display = 'none';
 
       wrap.innerHTML = cart.map((item, idx) => `
         <div class="cart-item">
@@ -1563,7 +1563,6 @@
     }
 
     function renderTariffsFromWidget(tariffsData) {
-      // Работает в фоне: собирает тарифы в availableTariffs без видимого рендера
       availableTariffs = [];
       const data = tariffsData && tariffsData[0];
       if (!data) return;
@@ -1574,13 +1573,27 @@
         }
       });
 
-      // Если выбранный тариф больше не актуален — сбрасываем
       if (selectedTariff && !availableTariffs.find(t => t.tariff_code === selectedTariff.tariff_code)) {
         selectedTariff = null;
-        const display = document.getElementById('selected-tariff-display');
-        if (display) display.innerHTML = 'Тариф не выбран — кликните по ПВЗ на карте';
       }
       updateSummary();
+    }
+
+    function selectTariff(tariffCode) {
+      const tariff = availableTariffs.find(t => t.tariff_code === tariffCode);
+      if (!tariff) return;
+      selectedTariff = tariff;
+      updateSummary();
+
+      const display = document.getElementById('selected-tariff-display');
+      if (display) {
+        const tariffName = tariff.tariff_name || `Тариф ${tariff.tariff_code}`;
+        display.innerHTML =
+          `<strong style="color: var(--color-ink);">${tariffName}</strong><br>` +
+          `<span style="color: var(--color-muted); font-size: 13px;">Доставка: ${formatPrice(tariff.delivery_sum || 0)} · Срок: ${tariff.period_min || '?'}–${tariff.period_max || '?'} дн.</span>`;
+      }
+
+      setStatus(`Выбран тариф: ${tariff.tariff_name || tariff.tariff_code}`, 'success');
     }
 
     function initCdekWidget() {
@@ -1636,16 +1649,19 @@
           },
           onCalculate: function (data) {
             console.log('CDEK onCalculate:', JSON.stringify(data));
-            if (!data || !data[0]) return;
+            if (!data || !data[0]) {
+              console.warn('CDEK: нет данных о тарифах');
+              return;
+            }
             renderTariffsFromWidget(data);
           },
           onChoose: function (...args) {
+            console.log('CDEK onChoose args:', args);
             const { pvz, tariff } = extractDataFromArgs(args);
 
-            // ГЛАВНОЕ ИСПРАВЛЕНИЕ: если ПВЗ в другом городе — пересоздаём виджет,
-            // чтобы тарифы пересчитались для нового города получателя
             if (pvz) {
               const pvzCity = pvz.city || (pvz.location && pvz.location.city) || '';
+              // Если город ПВЗ отличается — пересоздаём виджет для пересчёта тарифов
               if (pvzCity && pvzCity.toLowerCase().replace('ё', 'е') !== (recipientLocation.city || '').toLowerCase().replace('ё', 'е')) {
                 console.log('Город ПВЗ изменён:', recipientLocation.city, '→', pvzCity, '— пересчёт тарифов');
                 recipientLocation.city = pvzCity;
@@ -1667,14 +1683,19 @@
 
             if (tariff && tariff.tariff_code !== undefined) {
               const matchedTariff = availableTariffs.find(t => t.tariff_code === tariff.tariff_code);
-              selectedTariff = matchedTariff || {
-                tariff_code: tariff.tariff_code,
-                tariff_name: tariff.tariff_name || 'Выбранный тариф',
-                delivery_sum: tariff.delivery_sum,
-                period_min: tariff.period_min,
-                period_max: tariff.period_max
-              };
-              updateSummary();
+              if (matchedTariff) {
+                selectedTariff = matchedTariff;
+                updateSummary();
+              } else {
+                selectedTariff = {
+                  tariff_code: tariff.tariff_code,
+                  tariff_name: tariff.tariff_name || 'Выбранный тариф',
+                  delivery_sum: tariff.delivery_sum,
+                  period_min: tariff.period_min,
+                  period_max: tariff.period_max
+                };
+                updateSummary();
+              }
 
               const display = document.getElementById('selected-tariff-display');
               if (display) {
@@ -1705,7 +1726,7 @@
 
     function restartCdekWidget() {
       if (cdekWidget) {
-        try { cdekWidget.destroy(); } catch (e) {}
+        try { cdekWidget.destroy(); } catch {}
         cdekWidget = null;
       }
       selectedTariff = null;
@@ -1713,12 +1734,10 @@
       availableTariffs = [];
 
       const display = document.getElementById('selected-tariff-display');
-      if (display) display.innerHTML = 'Тариф не выбран — кликните по ПВЗ на карте';
-      updateSummary();
+      if (display) display.innerHTML = 'Тариф не выбран — выберите из списка выше или кликните по ПВЗ на карте';
 
-      setTimeout(() => {
-        initCdekWidget();
-      }, 100);
+      updateSummary();
+      initCdekWidget();
     }
 
     // ============================================================
@@ -1753,7 +1772,7 @@
       const return_url = returnBase + '?payment=success';
 
       const orderData = {
-        amount: cartTotal() + (selectedTariff ? (selectedTariff.delivery_sum || 0) : 0),
+        amount: Number(cartTotal() + (selectedTariff ? (selectedTariff.delivery_sum || 0) : 0)),
         description: `Заказ DEVIANCE: ${cart.map(i => i.name + ' ×' + i.qty).join(', ')}`,
         return_url: return_url,
         metadata: {
@@ -1776,6 +1795,8 @@
           },
         },
       };
+
+      console.log('YooKassa orderData:', orderData);
 
       const btn = document.getElementById('pay-btn');
       btn.disabled = true;
