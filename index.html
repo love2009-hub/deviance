@@ -17,17 +17,22 @@
   <style>
     :root {
       --color-canvas: #1a1c1c;
+      --color-black: #000000;
       --color-ink: #f0f0f0;
       --color-muted: #a1a4a5;
       --color-link: #abafb4;
       --color-silver: #ecedef;
       --color-edge-subtle: rgba(217,237,254,0.145);
       --color-edge: rgba(214,235,253,0.19);
+      --color-gradient-top: #111111;
       --color-cream: #f9f4eb;
       --color-light-rule: rgba(1, 1, 1, 0.1);
       --color-light-faint: rgba(1, 1, 1, 0.05);
       --color-success: #2a6b45;
       --color-error: #e05555;
+      --color-status-info: #055160;
+      --color-status-info-bg: #cff4fc;
+      --color-status-info-border: #9eeaf9;
 
       --font-serif: 'Instrument Serif', Georgia, serif;
       --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -364,6 +369,15 @@
     }
     #cdek-map { width: 100%; height: 55vh; min-height: 400px; }
 
+    /* Тарифы СДЭК — скрыты, работают в фоне */
+    .tariffs-container {
+      grid-column: 1 / -1;
+      padding: var(--spacing-md);
+      background: rgba(24,25,28,0.5);
+      border: 1px solid var(--color-edge-subtle);
+      border-radius: var(--radius);
+    }
+
     .cart-summary {
       grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px;
       padding: var(--spacing-md) 0; border-top: 1px solid var(--color-edge); margin-top: var(--spacing-md);
@@ -385,6 +399,19 @@
     .pay-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
     .form-error { grid-column: 1 / -1; font-family: var(--font-mono); font-size: 11px; color: var(--color-error); display: none; }
     .form-error.show { display: block; }
+
+    .status-msg {
+      grid-column: 1 / -1;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      line-height: 1.4;
+      display: none;
+    }
+    .status-msg.show { display: block; }
+    .status-msg.error { background: rgba(224,85,85,0.1); border: 1px solid var(--color-error); color: #f5d6d6; }
+    .status-msg.success { background: rgba(42,107,69,0.1); border: 1px solid var(--color-success); color: #d6f5e3; }
+    .status-msg.info { background: rgba(5,81,96,0.1); border: 1px solid var(--color-status-info-border); color: var(--color-status-info-bg); }
 
     .payment-banner {
       position: fixed; top: 90px; left: 50%; transform: translateX(-50%);
@@ -555,7 +582,7 @@
       <div class="footer-links">
         <button class="footer-btn" onclick="scrollToSection('collection')">Каталог</button>
         <button class="footer-btn" onclick="openPage('offer-page')">Оферта</button>
-        <button class="footer-btn" onclick="openPage('privacy-page')">Политика конфиденциальности</button>
+        <button class="footer-btn" onclick="openPage('privacy-page')">Политика конфиденциальности</span>
       </div>
     </div>
   </footer>
@@ -684,7 +711,7 @@
           <span class="field-hint">Необязательно — для быстрой связи</span>
         </div>
 
-        <div class="checkout-section-title">[ Доставка — СДЭК ]</div>
+        <div class="checkout-section-title">[ Доставка — СДЭК · отправка из Чебоксар ]</div>
 
         <div class="field full">
           <label>Город получателя<span class="req">*</span></label>
@@ -710,14 +737,13 @@
             <div id="cdek-map"></div>
           </div>
           <span class="field-hint" id="cdek-status">Карта загрузится после указания города</span>
-          <!-- Подсказка про VPN — более приметная, но не навязчивая -->
           <div style="margin-top:10px; padding:10px 14px; background:rgba(171,175,180,0.08); border:1px solid rgba(171,175,180,0.2); border-radius:4px; font-size:11px; color:var(--color-link); display:flex; align-items:center; gap:8px; font-family:var(--font-mono);">
             <span style="opacity:0.7; font-size:14px;">ⓘ</span>
             <span>Если карта не работает — перезагрузите страницу или используйте VPN</span>
           </div>
         </div>
 
-        <!-- Скрытый контейнер тарифов (работает в фоне, но не виден) -->
+        <!-- Скрытый контейнер тарифов (работает в фоне) -->
         <div class="tariffs-container" id="tariffs-container" style="display:none !important;">
           <h3 style="display:none;">Доступные тарифы СДЭК</h3>
           <div id="tariffs-list" style="display:none !important;"></div>
@@ -726,9 +752,11 @@
         <div class="field full">
           <label>Выбранный тариф доставки</label>
           <div id="selected-tariff-display" style="padding: 12px 16px; background: rgba(24,25,28,0.5); border: 1px solid var(--color-edge-subtle); border-radius: var(--radius); font-size: 14px; color: var(--color-muted); min-height: 44px; display: flex; align-items: center;">
-            Тариф не выбран — выберите из списка выше или кликните по ПВЗ на карте
+            Тариф не выбран — кликните по ПВЗ на карте
           </div>
         </div>
+
+        <div class="status-msg" id="status-msg"></div>
 
         <div class="cart-summary" id="cart-summary" style="display: none;">
           <div class="summary-row">
@@ -873,7 +901,7 @@
     const SENDER_CITY = 'Чебоксары';
 
     // ============================================================
-    // ТОВАРЫ (габариты в граммах, скрыты в JS)
+    // ТОВАРЫ (габариты скрыты в JS, передаются в виджет СДЭК)
     // ============================================================
     const products = [
       {
@@ -962,12 +990,20 @@
     let geosuggestTimer = null;
     let ymapsReady = false;
     let widgetReady = false;
+    let cityChangeRecalcTimer = null;
 
     // ============================================================
     // УТИЛИТЫ
     // ============================================================
     function formatPrice(n) { return n.toLocaleString('ru-RU') + ' ₽'; }
     function cartTotal() { return cart.reduce((s, i) => s + i.price * i.qty, 0); }
+
+    function setStatus(message, type = 'info') {
+      const el = document.getElementById('status-msg');
+      if (!el) return;
+      el.className = 'status-msg show ' + type;
+      el.innerText = message;
+    }
 
     // ============================================================
     // ОЖИДАНИЕ YMAPS
@@ -1326,7 +1362,6 @@
 
     // ============================================================
     // ЯНДЕКС ГЕОКОДЕР (ymaps.geocode — JS API)
-    // kind: 'locality' ОБЯЗАТЕЛЕН, иначе вернётся "Россия"
     // ============================================================
     async function searchCity() {
       const cityInput = document.getElementById('f-city');
@@ -1407,7 +1442,6 @@
 
     // ============================================================
     // ЯНДЕКС ГЕОСАДЖЕСТ (ymaps.suggest — JS API)
-    // ВАЖНО: item.title — СТРОКА, не объект { text: "..." }!
     // ============================================================
     const addressInput = document.getElementById('f-address');
     const geosuggestDropdown = document.getElementById('geosuggest-dropdown');
@@ -1463,7 +1497,6 @@
           const div = document.createElement('div');
           div.className = 'geosuggest-item';
 
-          // ВАЖНО: item.title — СТРОКА, не объект!
           const title = typeof item.title === 'string' ? item.title : '';
           const address = typeof item.address === 'string' ? item.address : '';
           const subtitle = typeof item.subtitle === 'string' ? item.subtitle : '';
@@ -1490,7 +1523,6 @@
     // ВИДЖЕТ СДЭК v4
     // ============================================================
     function getWidgetGoods() {
-      // ВАЖНО: вес в граммах, НЕ конвертировать в кг!
       return cart.map(item => ({
         name: item.name,
         ware_key: item.productId,
@@ -1511,7 +1543,6 @@
         if (obj.city || obj.address || obj.address_full || obj.name) pvz = obj;
         else if (obj.location && (obj.location.city || obj.location.address)) pvz = obj;
       };
-      // ВАЖНО: flat(2), а не просто args
       const flatArgs = Array.isArray(args) ? args.flat(2) : [args];
       flatArgs.forEach(arg => checkObj(arg));
       return { pvz, tariff };
@@ -1532,38 +1563,24 @@
     }
 
     function renderTariffsFromWidget(tariffsData) {
-      // Работает в фоне, не рендерит видимые элементы
-      const data = tariffsData[0];
+      // Работает в фоне: собирает тарифы в availableTariffs без видимого рендера
+      availableTariffs = [];
+      const data = tariffsData && tariffsData[0];
       if (!data) return;
 
-      availableTariffs = [];
-      const categories = ['office', 'door', 'pickup'];
-
-      categories.forEach(cat => {
+      ['office', 'door', 'pickup'].forEach(cat => {
         if (data[cat] && Array.isArray(data[cat])) {
           data[cat].forEach(t => availableTariffs.push(t));
         }
       });
 
+      // Если выбранный тариф больше не актуален — сбрасываем
       if (selectedTariff && !availableTariffs.find(t => t.tariff_code === selectedTariff.tariff_code)) {
         selectedTariff = null;
+        const display = document.getElementById('selected-tariff-display');
+        if (display) display.innerHTML = 'Тариф не выбран — кликните по ПВЗ на карте';
       }
       updateSummary();
-    }
-
-    function selectTariff(tariffCode) {
-      const tariff = availableTariffs.find(t => t.tariff_code === tariffCode);
-      if (!tariff) return;
-      selectedTariff = tariff;
-      updateSummary();
-
-      const display = document.getElementById('selected-tariff-display');
-      if (display) {
-        const tariffName = tariff.tariff_name || `Тариф ${tariff.tariff_code}`;
-        display.innerHTML =
-          `<strong style="color: var(--color-ink);">${tariffName}</strong><br>` +
-          `<span style="color: var(--color-muted); font-size: 13px;">Доставка: ${formatPrice(tariff.delivery_sum || 0)} · Срок: ${tariff.period_min || '?'}–${tariff.period_max || '?'} дн.</span>`;
-      }
     }
 
     function initCdekWidget() {
@@ -1577,7 +1594,7 @@
       widgetReady = false;
 
       if (!cart.length) {
-        container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#777;font-size:16px;padding:20px;text-align:center;">Добавьте товар в корзину, чтобы увидеть карту и тарифы</div>';
+        container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#777;font-size:16px;padding:20px;text-align:center;">Добавьте товар в корзину, чтобы увидеть карту и рассчитать доставку</div>';
         return;
       }
 
@@ -1590,7 +1607,7 @@
       if (statusEl) { statusEl.innerText = 'Загрузка карты...'; statusEl.style.color = 'var(--color-muted)'; }
 
       const goods = getWidgetGoods();
-      console.log('CDEK widget goods:', goods);
+      console.log('CDEK widget init. Отправка из:', SENDER_CITY, '→ получатель:', recipientLocation.city, 'goods:', goods);
 
       try {
         cdekWidget = new window.CDEKWidget({
@@ -1618,39 +1635,46 @@
             if (statusEl) { statusEl.innerText = '✓ Карта СДЭК загружена. Выберите ПВЗ.'; statusEl.style.color = 'var(--color-success)'; }
           },
           onCalculate: function (data) {
-            console.log('CDEK onCalculate data:', JSON.stringify(data));
-            if (!data || !data[0]) {
-              console.warn('CDEK: нет данных о тарифах');
-              return;
-            }
+            console.log('CDEK onCalculate:', JSON.stringify(data));
+            if (!data || !data[0]) return;
             renderTariffsFromWidget(data);
           },
           onChoose: function (...args) {
-            console.log('CDEK onChoose args:', args);
             const { pvz, tariff } = extractDataFromArgs(args);
 
+            // ГЛАВНОЕ ИСПРАВЛЕНИЕ: если ПВЗ в другом городе — пересоздаём виджет,
+            // чтобы тарифы пересчитались для нового города получателя
             if (pvz) {
+              const pvzCity = pvz.city || (pvz.location && pvz.location.city) || '';
+              if (pvzCity && pvzCity.toLowerCase().replace('ё', 'е') !== (recipientLocation.city || '').toLowerCase().replace('ё', 'е')) {
+                console.log('Город ПВЗ изменён:', recipientLocation.city, '→', pvzCity, '— пересчёт тарифов');
+                recipientLocation.city = pvzCity;
+                const cityInput = document.getElementById('f-city');
+                if (cityInput) cityInput.value = pvzCity;
+                const addrInput = document.getElementById('f-address');
+                if (addrInput) addrInput.value = formatPvzAddress(pvz);
+                setStatus(`Город: ${pvzCity}. Пересчитываем тарифы...`, 'info');
+                clearTimeout(cityChangeRecalcTimer);
+                cityChangeRecalcTimer = setTimeout(() => restartCdekWidget(), 400);
+                return;
+              }
+
               selectedOffice = pvz;
               const fullAddress = formatPvzAddress(pvz);
-              if (fullAddress && addressInput) {
-                addressInput.value = fullAddress;
-              }
+              if (fullAddress && addressInput) addressInput.value = fullAddress;
               if (statusEl) { statusEl.innerText = `✓ ПВЗ выбран: ${fullAddress}`; statusEl.style.color = 'var(--color-success)'; }
             }
 
             if (tariff && tariff.tariff_code !== undefined) {
               const matchedTariff = availableTariffs.find(t => t.tariff_code === tariff.tariff_code);
-              if (matchedTariff) {
-                selectedTariff = matchedTariff;
-                updateSummary();
-              } else {
-                selectedTariff = {
-                  tariff_code: tariff.tariff_code,
-                  tariff_name: tariff.tariff_name || 'Выбранный тариф',
-                  delivery_sum: tariff.delivery_sum
-                };
-                updateSummary();
-              }
+              selectedTariff = matchedTariff || {
+                tariff_code: tariff.tariff_code,
+                tariff_name: tariff.tariff_name || 'Выбранный тариф',
+                delivery_sum: tariff.delivery_sum,
+                period_min: tariff.period_min,
+                period_max: tariff.period_max
+              };
+              updateSummary();
 
               const display = document.getElementById('selected-tariff-display');
               if (display) {
@@ -1681,7 +1705,7 @@
 
     function restartCdekWidget() {
       if (cdekWidget) {
-        try { cdekWidget.destroy(); } catch {}
+        try { cdekWidget.destroy(); } catch (e) {}
         cdekWidget = null;
       }
       selectedTariff = null;
@@ -1689,10 +1713,12 @@
       availableTariffs = [];
 
       const display = document.getElementById('selected-tariff-display');
-      if (display) display.innerHTML = 'Тариф не выбран — выберите из списка выше или кликните по ПВЗ на карте';
-
+      if (display) display.innerHTML = 'Тариф не выбран — кликните по ПВЗ на карте';
       updateSummary();
-      initCdekWidget();
+
+      setTimeout(() => {
+        initCdekWidget();
+      }, 100);
     }
 
     // ============================================================
@@ -1715,7 +1741,7 @@
       if (name.value.trim().split(/\s+/).length < 2) { problems.push('ФИО: введи фамилию и имя'); name.classList.add('invalid'); }
       if (!recipientLocation.city || recipientLocation.city === SENDER_CITY) { problems.push('Укажите город доставки через кнопку "Найти"'); city.classList.add('invalid'); }
       if (address.value.trim().length < 3) { problems.push('Выберите ПВЗ на карте или введите адрес'); address.classList.add('invalid'); }
-      if (!selectedTariff) { problems.push('Выберите тариф доставки'); }
+      if (!selectedTariff) { problems.push('Выберите тариф доставки (кликните по ПВЗ на карте)'); }
 
       if (problems.length) {
         err.innerText = '— ' + problems.join(' · ');
@@ -1757,7 +1783,7 @@
 
       try {
         sessionStorage.setItem('deviance_pending_order', JSON.stringify({ ...orderData, created_at: Date.now() }));
-      } catch {}
+      } catch (e) {}
 
       fetch(`${WORKER_URL}/create-payment`, {
         method: 'POST',
@@ -1798,7 +1824,7 @@
           if (banner) { banner.style.display = 'block'; setTimeout(() => { banner.style.display = 'none'; }, 8000); }
           cart = [];
           syncCartBadges();
-          try { sessionStorage.removeItem('deviance_pending_order'); } catch {}
+          try { sessionStorage.removeItem('deviance_pending_order'); } catch (e) {}
           window.history.replaceState({}, '', window.location.pathname);
         } else if (paymentStatus === 'canceled') {
           const banner = document.getElementById('payment-banner-canceled');
