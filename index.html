@@ -26,6 +26,9 @@
       --color-light-faint: rgba(1, 1, 1, 0.05);
       --color-success: #2a6b45;
       --color-error: #e05555;
+      --color-status-info: #055160;
+      --color-status-info-bg: #cff4fc;
+      --color-status-info-border: #9eeaf9;
 
       --font-serif: 'Instrument Serif', Georgia, serif;
       --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -393,7 +396,7 @@
     .status-msg.show { display: block; }
     .status-msg.error { background: rgba(224,85,85,0.1); border: 1px solid var(--color-error); color: #f5d6d6; }
     .status-msg.success { background: rgba(42,107,69,0.1); border: 1px solid var(--color-success); color: #d6f5e3; }
-    .status-msg.info { background: rgba(5,81,96,0.1); border: 1px solid #9eeaf9; color: #cff4fc; }
+    .status-msg.info { background: rgba(5,81,96,0.1); border: 1px solid var(--color-status-info-border); color: var(--color-status-info-bg); }
 
     .payment-banner {
       position: fixed; top: 90px; left: 50%; transform: translateX(-50%);
@@ -417,10 +420,7 @@
       align-items: center;
       gap: 16px;
     }
-    .vpn-warning-icon {
-      font-size: 28px;
-      flex-shrink: 0;
-    }
+    .vpn-warning-icon { font-size: 28px; flex-shrink: 0; }
     .vpn-warning-text-title {
       font-family: var(--font-display);
       font-weight: 600;
@@ -800,7 +800,7 @@
       <h3>1. Термины и определения</h3>
       <p><strong>Продавец</strong> — физическое лицо, зарегистрированное в установленном законом порядке и применяющее специальный налоговый режим «Налог на профессиональный доход» (самозанятый).<br>
       <strong>Покупатель</strong> — дееспособное физическое лицо, имеющее намерение заказать или приобрести Товары исключительно для личных, семейных, домашних и иных нужд, не связанных с осуществлением предпринимательской деятельности.<br>
-      <strong>Сайт</strong> — интернет-сайт, расположенный в сети Интернет по адресу: https://hello-deviance.tilda.ws.<br>
+      <strong>Сайт</strong> — интернет-сайт, расположенный в сети Интернет по адресу: https://deviance.website.<br>
       <strong>Товар</strong> — одежда и аксессуары собственного производства Продавца, представленные к продаже на Сайте.<br>
       <strong>Акцепт оферты</strong> — полное и безоговорочное принятие условий настоящей оферты Покупателем путем совершения действий, указанных в разделе 3 настоящей Оферты.</p>
       <h3>2. Предмет договора</h3>
@@ -857,18 +857,18 @@
       <h3>1. Общие положения</h3>
       <p>Настоящая политика обработки персональных данных составлена в соответствии с требованиями Федерального закона от 27.07.2006. № 152-ФЗ «О персональных данных» (далее — Закон о персональных данных) и определяет порядок обработки персональных данных и меры по обеспечению безопасности персональных данных, предпринимаемые Разживин Ярослав Игоревич (далее — Оператор).</p>
       <p>1.1. Оператор ставит своей важнейшей целью и условием осуществления своей деятельности соблюдение прав и свобод человека и гражданина при обработке его персональных данных, в том числе защиты прав на неприкосновенность частной жизни, личную и семейную тайну.</p>
-      <p>1.2. Настоящая политика Оператора в отношении обработки персональных данных (далее — Политика) применяется ко всей информации, которую Оператор может получить о посетителях веб-сайта https://deviance.ru.</p>
+      <p>1.2. Настоящая политика Оператора в отношении обработки персональных данных (далее — Политика) применяется ко всей информации, которую Оператор может получить о посетителях веб-сайта https://deviance.website.</p>
       <h3>2. Основные понятия, используемые в Политике</h3>
       <p>2.1. Автоматизированная обработка персональных данных — обработка персональных данных с помощью средств вычислительной техники.</p>
       <p>2.2. Блокирование персональных данных — временное прекращение обработки персональных данных (за исключением случаев, если обработка необходима для уточнения персональных данных).</p>
-      <p>2.3. Веб-сайт — совокупность графических и информационных материалов, а также программ для ЭВМ и баз данных, обеспечивающих их доступность в сети интернет по сетевому адресу https://deviance.ru.</p>
+      <p>2.3. Веб-сайт — совокупность графических и информационных материалов, а также программ для ЭВМ и баз данных, обеспечивающих их доступность в сети интернет по сетевому адресу https://deviance.website.</p>
       <p>2.4. Информационная система персональных данных — совокупность содержащихся в базах данных персональных данных и обеспечивающих их обработку информационных технологий и технических средств.</p>
       <p>2.5. Обезличивание персональных данных — действия, в результате которых невозможно определить без использования дополнительной информации принадлежность персональных данных конкретному Пользователю или иному субъекту персональных данных.</p>
       <p>2.6. Обработка персональных данных — любое действие (операция) или совокупность действий (операций), совершаемых с использованием средств автоматизации или без использования таких средств с персональными данными, включая сбор, запись, систематизацию, накопление, хранение, уточнение (обновление, изменение), извлечение, использование, передачу (распространение, предоставление, доступ), обезличивание, блокирование, удаление, уничтожение персональных данных.</p>
       <p>2.7. Оператор — государственный орган, муниципальный орган, юридическое или физическое лицо, самостоятельно или совместно с другими лицами организующие и/или осуществляющие обработку персональных данных, а также определяющие цели обработки персональных данных, состав персональных данных, подлежащих обработке, действия (операции), совершаемые с персональными данными.</p>
-      <p>2.8. Персональные данные — любая информация, относящаяся прямо или косвенно к определенному или определяемому Пользователю веб-сайта https://deviance.ru.</p>
+      <p>2.8. Персональные данные — любая информация, относящаяся прямо или косвенно к определенному или определяемому Пользователю веб-сайта https://deviance.website.</p>
       <p>2.9. Персональные данные, разрешенные субъектом персональных данных для распространения, — персональные данные, доступ неограниченного круга лиц к которым предоставлен субъектом персональных данных путем дачи согласия на обработку персональных данных, разрешенных субъектом персональных данных для распространения в порядке, предусмотренном Законом о персональных данных (далее — персональные данные, разрешенные для распространения).</p>
-      <p>2.10. Пользователь — любой посетитель веб-сайта https://deviance.ru.</p>
+      <p>2.10. Пользователь — любой посетитель веб-сайта https://deviance.website.</p>
       <p>2.11. Предоставление персональных данных — действия, направленные на раскрытие персональных данных определенному лицу или определенному кругу лиц.</p>
       <p>2.12. Распространение персональных данных — любые действия, направленные на раскрытие персональных данных неопределенному кругу лиц (передача персональных данных) или на ознакомление с персональными данными неограниченного круга лиц, в том числе обнародование персональных данных в средствах массовой информации, размещение в информационно-телекоммуникационных сетях или предоставление доступа к персональным данным каким-либо иным способом.</p>
       <p>2.13. Трансграничная передача персональных данных — передача персональных данных на территорию иностранного государства органу власти иностранного государства, иностранному физическому или иностранному юридическому лицу.</p>
@@ -1698,6 +1698,9 @@
       initCdekWidget();
     }
 
+    // ============================================================
+    // ОФОРМЛЕНИЕ ЗАКАЗА (ЮKassa) — с передачей данных для СДЭК
+    // ============================================================
     function submitOrder(e) {
       e.preventDefault();
       const err = document.getElementById('form-error');
@@ -1726,29 +1729,53 @@
       const returnBase = window.location.origin + window.location.pathname;
       const return_url = returnBase + '?payment=success';
 
+      // === НОВОЕ: формируем packages для СДЭК (сериализуем в JSON-строку) ===
+      const cdekPackages = cart.map(item => ({
+        name: item.name,
+        ware_key: item.productId,
+        weight: item.dimensions.weight,
+        length: item.dimensions.length,
+        width: item.dimensions.width,
+        height: item.dimensions.height,
+        qty: item.qty
+      }));
+
+      // Код ПВЗ из виджета СДЭК (если есть)
+      const deliveryPointCode = selectedOffice
+        ? (selectedOffice.code || selectedOffice.name || '')
+        : '';
+
+      const metadata = {
+        items: cart.map(i => ({ name: i.name, size: i.size, color: COLOR_NAMES[i.color], qty: i.qty, price: i.price, dimensions: i.dimensions })),
+        customer: {
+          email: email.value.trim(),
+          phone: phoneInput.value.trim(),
+          name: name.value.trim(),
+          telegram: document.getElementById('f-tg').value.trim() || null,
+          city: recipientLocation.city,
+          address: address.value.trim(),
+          pvz: deliveryPointCode,
+          tariff: selectedTariff ? {
+            code: selectedTariff.tariff_code,
+            name: selectedTariff.tariff_name,
+            delivery_sum: selectedTariff.delivery_sum,
+            period_min: selectedTariff.period_min,
+            period_max: selectedTariff.period_max,
+          } : null,
+        },
+        // === НОВОЕ: поля для автоматического создания заказа в СДЭК ===
+        cdek: {
+          delivery_point: deliveryPointCode,
+          tariff_code: selectedTariff ? selectedTariff.tariff_code : null,
+          packages_json: JSON.stringify(cdekPackages)
+        }
+      };
+
       const orderData = {
         amount: cartTotal() + (selectedTariff ? (selectedTariff.delivery_sum || 0) : 0),
         description: `Заказ DEVIANCE: ${cart.map(i => i.name + ' ×' + i.qty).join(', ')}`,
         return_url: return_url,
-        metadata: {
-          items: cart.map(i => ({ name: i.name, size: i.size, color: COLOR_NAMES[i.color], qty: i.qty, price: i.price, dimensions: i.dimensions })),
-          customer: {
-            email: email.value.trim(),
-            phone: phoneInput.value.trim(),
-            name: name.value.trim(),
-            telegram: document.getElementById('f-tg').value.trim() || null,
-            city: recipientLocation.city,
-            address: address.value.trim(),
-            pvz: selectedOffice ? (selectedOffice.code || selectedOffice.name) : null,
-            tariff: selectedTariff ? {
-              code: selectedTariff.tariff_code,
-              name: selectedTariff.tariff_name,
-              delivery_sum: selectedTariff.delivery_sum,
-              period_min: selectedTariff.period_min,
-              period_max: selectedTariff.period_max,
-            } : null,
-          },
-        },
+        metadata: metadata,
       };
 
       const btn = document.getElementById('pay-btn');
