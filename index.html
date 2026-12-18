@@ -1698,9 +1698,6 @@
       initCdekWidget();
     }
 
-    // ============================================================
-    // ОФОРМЛЕНИЕ ЗАКАЗА (ЮKassa) — с передачей данных для СДЭК
-    // ============================================================
     function submitOrder(e) {
       e.preventDefault();
       const err = document.getElementById('form-error');
@@ -1729,7 +1726,7 @@
       const returnBase = window.location.origin + window.location.pathname;
       const return_url = returnBase + '?payment=success';
 
-      // === НОВОЕ: формируем packages для СДЭК (сериализуем в JSON-строку) ===
+      // Формируем packages для СДЭК
       const cdekPackages = cart.map(item => ({
         name: item.name,
         ware_key: item.productId,
@@ -1740,7 +1737,6 @@
         qty: item.qty
       }));
 
-      // Код ПВЗ из виджета СДЭК (если есть)
       const deliveryPointCode = selectedOffice
         ? (selectedOffice.code || selectedOffice.name || '')
         : '';
@@ -1763,7 +1759,6 @@
             period_max: selectedTariff.period_max,
           } : null,
         },
-        // === НОВОЕ: поля для автоматического создания заказа в СДЭК ===
         cdek: {
           delivery_point: deliveryPointCode,
           tariff_code: selectedTariff ? selectedTariff.tariff_code : null,
